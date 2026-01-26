@@ -6,6 +6,7 @@ import SectionTitle from '../components/SectionTitle'
 import Reports from './Reports'
 import Conflicts from './Conflicts'
 import AuditLogs from './AuditLogs'
+import Schedules from './Schedules'
 
 export default function System() {
   const [activeTab, setActiveTab] = useState('reports')
@@ -14,6 +15,7 @@ export default function System() {
     { id: 'reports', label: 'Reportes' },
     { id: 'conflicts', label: 'Conflictos' },
     { id: 'audit', label: 'Auditoría' },
+    { id: 'schedules', label: 'Horarios Asignados' },
   ]
 
   return (
@@ -29,6 +31,7 @@ export default function System() {
         {activeTab === 'reports' && <Reports />}
         {activeTab === 'conflicts' && <Conflicts />}
         {activeTab === 'audit' && <AuditLogs />}
+        {activeTab === 'schedules' && <Schedules />}
       </div>
     </div>
   )
