@@ -23,26 +23,15 @@ export default function Navbar() {
 
   const navLinks = [
     { title: '🏠 Inicio', to: '/dashboard' },
-    { section: 'Gestión Académica' },
-    { title: '📆 Semestres', to: '/dashboard/semesters' },
-    { title: '📘 Cursos', to: '/dashboard/courses' },
-    { title: '🎓 Ofertas de Curso', to: '/dashboard/offerings' },
-    { title: '🧩 Secciones', to: '/dashboard/sections' },
-    { title: '👨‍🎓 Asignaciones', to: '/dashboard/student-sections' },
+    { section: 'Procesos Principales' },
+    { title: '📋 Planificación', to: '/dashboard/planning' },
     { title: '📝 Inscripciones', to: '/dashboard/enrollments' },
-    { section: 'Personal y Estudiantes' },
-    { title: '👨‍🏫 Docentes', to: '/dashboard/teachers' },
-    { title: '🎓 Estudiantes', to: '/dashboard/students' },
+    { section: 'Gestión' },
+    { title: '👥 Personas', to: '/dashboard/people' },
+    { title: '📚 Catálogos', to: '/dashboard/catalogs' },
+    { section: 'Sistema' },
+    { title: '⚙️ Control', to: '/dashboard/system' },
     { title: '👤 Usuarios', to: '/dashboard/users' },
-    { section: 'Infraestructura' },
-    { title: '🏫 Aulas', to: '/dashboard/rooms' },
-    { title: '⏰ Franjas Horarias', to: '/dashboard/timeslots' },
-    { title: '🕒 Horarios', to: '/dashboard/schedules' },
-    { section: 'Control y Administración' },
-    { title: '📊 Reportes', to: '/dashboard/reports' },
-    { title: '⚠️ Conflictos', to: '/dashboard/conflicts' },
-    { title: '🧾 Auditoría', to: '/dashboard/audit-logs' },
-    { title: '⚙️ Configuración', to: '/dashboard/settings' },
   ]
 
   return (
