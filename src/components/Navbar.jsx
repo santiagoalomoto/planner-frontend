@@ -23,13 +23,13 @@ export default function Navbar() {
 
   const navLinks = [
     { title: '🏠 Inicio', to: '/dashboard' },
-    { section: 'Procesos Principales' },
+    { section: '1. Datos Base' },
+    { title: '📚 Catálogos', to: '/dashboard/catalogs' },
+    { title: '👥 Personas', to: '/dashboard/people' },
+    { section: '2. Procesos Principales' },
     { title: '📋 Planificación', to: '/dashboard/planning' },
     { title: '📝 Inscripciones', to: '/dashboard/enrollments' },
-    { section: 'Gestión' },
-    { title: '👥 Personas', to: '/dashboard/people' },
-    { title: '📚 Catálogos', to: '/dashboard/catalogs' },
-    { section: 'Sistema' },
+    { section: '3. Sistema' },
     { title: '⚙️ Control', to: '/dashboard/system' },
     { title: '👤 Usuarios', to: '/dashboard/users' },
   ]

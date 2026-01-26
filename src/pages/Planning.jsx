@@ -6,6 +6,7 @@ import SectionTitle from '../components/SectionTitle'
 import Semesters from './Semesters'
 import Offerings from './Offerings'
 import Sections from './Sections'
+import Assignments from './Assignments'
 
 export default function Planning() {
   const [activeTab, setActiveTab] = useState('semesters')
@@ -30,11 +31,7 @@ export default function Planning() {
         {activeTab === 'semesters' && <Semesters />}
         {activeTab === 'offerings' && <Offerings />}
         {activeTab === 'sections' && <Sections />}
-        {activeTab === 'assignments' && (
-          <div className="bg-white p-8 rounded-xl shadow-sm text-center">
-            <p className="text-gray-500">Módulo de asignaciones en desarrollo</p>
-          </div>
-        )}
+        {activeTab === 'assignments' && <Assignments />}
       </div>
     </div>
   )
