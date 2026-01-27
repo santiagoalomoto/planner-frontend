@@ -11,7 +11,7 @@ import {
   FileText,
   Settings,
   User,
-  Sparkles
+  GraduationCap
 } from 'lucide-react'
 import { AuthContext } from '../context/AuthContext'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -22,10 +22,10 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
 
   const linkClass = ({ isActive }) =>
-    `group relative flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
+    `group relative flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300 ${
       isActive
-        ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg shadow-blue-500/30'
-        : 'text-gray-700 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 hover:text-blue-700 hover:translate-x-1'
+        ? 'bg-blue-700 text-white shadow-md'
+        : 'text-gray-700 hover:bg-blue-50 hover:text-blue-800 hover:translate-x-1'
     }`
 
   const handleLogout = () => {
@@ -38,51 +38,45 @@ export default function Navbar() {
       title: 'Inicio', 
       to: '/dashboard',
       icon: Home,
-      gradient: 'from-blue-500 to-cyan-500'
+      description: 'Panel principal'
     },
-    { section: 'Datos Base', color: 'text-blue-600' },
+    { section: 'Configuración Base', color: 'text-slate-600' },
     { 
       title: 'Catálogos', 
       to: '/dashboard/catalogs',
       icon: BookOpen,
-      gradient: 'from-green-500 to-emerald-500',
       description: 'Cursos, Mallas, Aulas'
     },
     { 
       title: 'Personas', 
       to: '/dashboard/people',
       icon: Users,
-      gradient: 'from-purple-500 to-pink-500',
       description: 'Profesores y Estudiantes'
     },
-    { section: 'Procesos', color: 'text-purple-600' },
+    { section: 'Gestión Académica', color: 'text-slate-600' },
     { 
       title: 'Planificación', 
       to: '/dashboard/planning',
       icon: CalendarDays,
-      gradient: 'from-orange-500 to-red-500',
       description: 'Semestres y Ofertas'
     },
     { 
       title: 'Inscripciones', 
       to: '/dashboard/enrollments',
       icon: FileText,
-      gradient: 'from-teal-500 to-cyan-500',
       description: 'Matrículas'
     },
-    { section: 'Sistema', color: 'text-gray-600' },
+    { section: 'Administración', color: 'text-slate-600' },
     { 
       title: 'Control', 
       to: '/dashboard/system',
       icon: Settings,
-      gradient: 'from-indigo-500 to-blue-500',
       description: 'Reportes y Auditoría'
     },
     { 
       title: 'Usuarios', 
       to: '/dashboard/users',
       icon: User,
-      gradient: 'from-gray-600 to-gray-700',
       description: 'Gestión de accesos'
     },
   ]
@@ -90,17 +84,17 @@ export default function Navbar() {
   return (
     <>
       {/* 🔹 Botón hamburguesa (solo móvil) */}
-      <div className="lg:hidden fixed top-0 left-0 w-full bg-white/95 backdrop-blur-md shadow-md z-40 flex justify-between items-center px-4 py-3">
+      <div className="lg:hidden fixed top-0 left-0 w-full bg-white shadow-sm z-40 flex justify-between items-center px-4 py-3 border-b border-gray-200">
         <div className="flex items-center gap-2">
-          <Sparkles size={24} className="text-blue-600" />
-          <h2 className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            Planner
+          <GraduationCap size={24} className="text-blue-800" />
+          <h2 className="text-base font-semibold text-gray-800">
+            Sistema Académico
           </h2>
         </div>
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={() => setOpen(!open)}
-          className="p-2 rounded-xl text-gray-600 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all"
+          className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-all"
         >
           {open ? <X size={24} /> : <Menu size={24} />}
         </motion.button>
@@ -120,25 +114,24 @@ export default function Navbar() {
             }`}
           >
             <div className="flex-1 flex flex-col">
-              {/* Header con diseño mejorado */}
+              {/* Header con diseño profesional */}
               <div className="relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 opacity-90"></div>
-                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNIDQwIDAgTCAwIDAgMCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLW9wYWNpdHk9IjAuMSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-30"></div>
+                <div className="absolute inset-0 bg-gradient-to-br from-slate-700 via-blue-800 to-blue-900"></div>
                 
-                <div className="relative px-6 py-8">
+                <div className="relative px-6 py-6 border-b border-slate-600/30">
                   <motion.div 
-                    className="flex items-center gap-3 mb-2"
+                    className="flex items-center gap-3"
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
                   >
-                    <div className="p-2 bg-white/20 backdrop-blur-sm rounded-xl">
-                      <Sparkles size={28} className="text-white" />
+                    <div className="p-2.5 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20">
+                      <GraduationCap size={28} className="text-white" />
                     </div>
-                    <div>
-                      <h2 className="text-2xl font-bold text-white leading-tight">
-                        Planner
+                    <div className="flex-1">
+                      <h2 className="text-xl font-bold text-white leading-tight">
+                        Sistema de Planificación
                       </h2>
-                      <p className="text-xs text-blue-100">Sistema Académico</p>
+                      <p className="text-xs text-slate-300 mt-0.5">Gestión Académica</p>
                     </div>
                   </motion.div>
                 </div>
@@ -169,27 +162,25 @@ export default function Navbar() {
                       <NavLink to={link.to} className={linkClass} onClick={() => setOpen(false)}>
                         {({ isActive }) => (
                           <>
-                            <div className={`p-2 rounded-lg transition-all duration-300 ${
+                            <div className={`p-2 rounded-md transition-all duration-200 ${
                               isActive 
-                                ? 'bg-white/20 shadow-lg' 
-                                : 'bg-gray-100 group-hover:bg-white group-hover:shadow-md'
+                                ? 'bg-blue-600/10' 
+                                : 'bg-slate-100 group-hover:bg-blue-50'
                             }`}>
-                              <link.icon size={18} className={isActive ? 'text-white' : 'text-gray-600 group-hover:text-blue-600'} />
+                              <link.icon size={18} className={isActive ? 'text-white' : 'text-slate-600 group-hover:text-blue-700'} />
                             </div>
                             <div className="flex-1">
-                              <div className="font-semibold">{link.title}</div>
+                              <div className="font-medium">{link.title}</div>
                               {link.description && (
-                                <div className={`text-xs ${isActive ? 'text-blue-100' : 'text-gray-500'}`}>
+                                <div className={`text-xs mt-0.5 ${
+                                  isActive ? 'text-blue-100' : 'text-gray-500 group-hover:text-gray-600'
+                                }`}>
                                   {link.description}
                                 </div>
                               )}
                             </div>
                             {isActive && (
-                              <motion.div
-                                layoutId="activeIndicator"
-                                className="w-1 h-8 bg-white rounded-full shadow-lg"
-                                transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                              />
+                              <div className="w-1 h-8 bg-white rounded-sm"></div>
                             )}
                           </>
                         )}
@@ -200,16 +191,16 @@ export default function Navbar() {
               </nav>
             </div>
 
-            {/* Footer mejorado */}
-            <div className="p-4 border-t border-gray-200 bg-gradient-to-br from-gray-50 to-white">
+            {/* Footer */}
+            <div className="p-4 border-t border-gray-200 bg-gray-50">
               <motion.button
                 onClick={() => {
                   handleLogout()
                   setOpen(false)
                 }}
-                whileHover={{ scale: 1.02, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white rounded-xl text-sm font-semibold transition-all duration-300 shadow-lg hover:shadow-xl shadow-red-500/30"
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.99 }}
+                className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-sm hover:shadow-md"
               >
                 <LogOut size={18} />
                 <span>Cerrar sesión</span>
