@@ -135,20 +135,26 @@ export default function Courses() {
   }
 
   const renderActions = (course) => (
-    <div className="flex gap-2 justify-center">
+    <div className="flex gap-2">
       <button
         onClick={() => handleEdit(course)}
-        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+        className="group relative p-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
         title="Editar curso"
       >
         <Edit2 size={16} />
+        <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+          Editar
+        </span>
       </button>
       <button
         onClick={() => handleDelete(course)}
-        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+        className="group relative p-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
         title="Eliminar curso"
       >
         <Trash2 size={16} />
+        <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+          Eliminar
+        </span>
       </button>
     </div>
   )
