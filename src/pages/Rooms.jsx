@@ -1,5 +1,7 @@
 // src/pages/Rooms.jsx
 import React, { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import { DoorOpen, Plus, Edit2, Trash2 } from 'lucide-react'
 import Card from '../components/Card'
 import SectionTitle from '../components/SectionTitle'
 import Button from '../components/Button'
@@ -129,71 +131,93 @@ export default function Rooms() {
     <div className="flex gap-2 justify-center">
       <button
         onClick={() => handleEdit(room)}
-        className="text-blue-600 hover:text-blue-800 transition"
+        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
         title="Editar sala"
       >
-        ✏️
+        <Edit2 size={16} />
       </button>
       <button
         onClick={() => handleDelete(room.id)}
-        className="text-red-600 hover:text-red-800 transition"
+        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
         title="Eliminar sala"
       >
-        🗑
+        <Trash2 size={16} />
       </button>
     </div>
   )
 
   return (
-    <div className="p-6 animate-fadeIn">
-      {/* 🔹 Título */}
-      <div className="flex justify-between items-center mb-6">
-        <SectionTitle
-          title="🏫 Gestión de Salas"
-          subtitle="Administra las aulas, laboratorios y espacios disponibles"
-        />
-        <Button
-          onClick={() => {
-            setModalOpen(true)
-            setIsEditing(false)
-            resetForm()
-          }}
-          className="bg-blue-600 hover:bg-blue-700"
-        >
-          + Nueva Sala
-        </Button>
-      </div>
+    <div className="space-y-6">
+      {/* 🔹 Header con estadísticas */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-gradient-to-br from-slate-50 to-blue-50 rounded-xl p-6 border border-slate-200"
+      >
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-3 bg-gradient-to-br from-slate-600 to-slate-700 rounded-lg shadow-md">
+              <DoorOpen size={24} className="text-white" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Gestión de Aulas</h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Administra aulas, laboratorios y espacios | Total: <span className="font-semibold text-slate-700">{rooms.length}</span> espacios
+              </p>
+            </div>
+          </div>
+          <Button
+            onClick={() => {
+              setModalOpen(true)
+              setIsEditing(false)
+              resetForm()
+            }}
+            variant="primary"
+            icon={Plus}
+          >
+            Nueva Aula
+          </Button>
+        </div>
+      </motion.div>
 
       {/* 🔹 Tabla */}
       {loading ? (
-        <div className="text-center py-8 text-gray-500 animate-pulse">Cargando salas...</div>
-      ) : rooms.length === 0 ? (
-        <div className="text-center py-10 bg-white rounded-xl shadow-sm text-gray-500">
-          No hay salas registradas todavía.
+        <div className="text-center py-12">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-slate-600 border-t-transparent"></div>
+          <p className="text-gray-500 mt-4">Cargando aulas...</p>
         </div>
+      ) : rooms.length === 0 ? (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center py-16 bg-gradient-to-br from-slate-50 to-blue-50 rounded-xl border-2 border-dashed border-slate-200"
+        >
+          <DoorOpen size={64} className="mx-auto text-slate-300 mb-4" />
+          <h3 className="text-lg font-semibold text-gray-700 mb-2">No hay aulas registradas</h3>
+          <p className="text-gray-500 text-sm">Comience registrando su primera aula o espacio</p>
+        </motion.div>
       ) : (
-        <Card className="shadow-md rounded-xl overflow-hidden">
-          <Table
-            headers={[
-              'Código',
-              'Nombre',
-              'Capacidad',
-              'Tipo',
-              'Características',
-              'Acciones',
-            ]}
-            data={rooms.map(r => [
-              r.code,
-              r.name,
-              r.capacity,
-              r.type || '—',
-              <pre className="text-xs bg-gray-50 p-1 rounded">
-                {JSON.stringify(r.features || {}, null, 2)}
-              </pre>,
-              renderActions(r),
-            ])}
-          />
-        </Card>
+        <Table
+          title="Aulas"
+          headers={[
+            'Código',
+            'Nombre',
+            'Capacidad',
+            'Tipo',
+            'Características',
+            'Acciones',
+          ]}
+          data={rooms.map(r => [
+            r.code,
+            r.name,
+            r.capacity,
+            r.type || '—',
+            <pre key={r.id} className="text-xs bg-gray-50 p-1 rounded max-w-[200px] overflow-auto">
+              {JSON.stringify(r.features || {}, null, 2)}
+            </pre>,
+            renderActions(r),
+          ])}
+        />
       )}
 
       {/* 🔹 Modal crear/editar */}

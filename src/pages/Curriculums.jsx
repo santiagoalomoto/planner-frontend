@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import { GraduationCap, Plus, Edit2, Trash2 } from 'lucide-react'
 import api from '../api/axios'
 import Button from '../components/Button'
 import Table from '../components/Table'
@@ -96,59 +98,82 @@ export default function Curriculums() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h3 className="text-lg font-semibold text-gray-800">Mallas Curriculares</h3>
-          <p className="text-sm text-gray-500">Define planes de estudio y asigna cursos</p>
+      {/* 🔹 Header con estadísticas */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl p-6 border border-teal-200"
+      >
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-3 bg-gradient-to-br from-teal-600 to-teal-700 rounded-lg shadow-md">
+              <GraduationCap size={24} className="text-white" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Mallas Curriculares</h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Define planes de estudio y asigna cursos | Total: <span className="font-semibold text-teal-700">{curriculums.length}</span> mallas
+              </p>
+            </div>
+          </div>
+          <Button
+            onClick={() => {
+              setShowModal(true)
+              setEditing(null)
+              setForm({ name: '', code: '', program: '', year: new Date().getFullYear(), description: '', courseIds: [] })
+            }}
+            variant="primary"
+            icon={Plus}
+          >
+            Nueva Malla
+          </Button>
         </div>
-        <Button
-          onClick={() => {
-            setShowModal(true)
-            setEditing(null)
-            setForm({ name: '', code: '', program: '', year: new Date().getFullYear(), description: '', courseIds: [] })
-          }}
-          className="bg-blue-600 hover:bg-blue-700"
-        >
-          + Nueva Malla
-        </Button>
-      </div>
+      </motion.div>
 
       {loading ? (
-        <div className="text-center py-8 animate-pulse">Cargando mallas...</div>
+        <div className="text-center py-12">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-teal-600 border-t-transparent"></div>
+          <p className="text-gray-500 mt-4">Cargando mallas curriculares...</p>
+        </div>
       ) : curriculums.length === 0 ? (
-        <div className="bg-white p-8 rounded-xl shadow-sm text-center">
-          <p className="text-gray-500">No hay mallas curriculares registradas</p>
-        </div>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center py-16 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl border-2 border-dashed border-teal-200"
+        >
+          <GraduationCap size={64} className="mx-auto text-teal-300 mb-4" />
+          <h3 className="text-lg font-semibold text-gray-700 mb-2">No hay mallas curriculares registradas</h3>
+          <p className="text-gray-500 text-sm">Comience creando su primera malla curricular</p>
+        </motion.div>
       ) : (
-        <div className="bg-white shadow-md rounded-xl overflow-hidden">
-          <Table
-            headers={['Código', 'Nombre', 'Programa', 'Año', 'Cursos', 'Estudiantes', 'Acciones']}
-            data={curriculums.map((c) => [
-              c.code,
-              c.name,
-              c.program || '—',
-              c.year || '—',
-              c.courses?.length || 0,
-              c.students?.length || 0,
-              <div className="flex gap-2 justify-center">
-                <button
-                  onClick={() => handleEdit(c)}
-                  className="text-blue-600 hover:text-blue-800 transition"
-                  title="Editar"
-                >
-                  ✏️
-                </button>
-                <button
-                  onClick={() => handleDelete(c.id)}
-                  className="text-red-600 hover:text-red-800 transition"
-                  title="Eliminar"
-                >
-                  🗑
-                </button>
-              </div>
-            ])}
-          />
-        </div>
+        <Table
+          title="Mallas_Curriculares"
+          headers={['Código', 'Nombre', 'Programa', 'Año', 'Cursos', 'Estudiantes', 'Acciones']}
+          data={curriculums.map((c) => [
+            c.code,
+            c.name,
+            c.program || '—',
+            c.year || '—',
+            c.courses?.length || 0,
+            c.students?.length || 0,
+            <div className="flex gap-2 justify-center" key={c.id}>
+              <button
+                onClick={() => handleEdit(c)}
+                className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                title="Editar malla"
+              >
+                <Edit2 size={16} />
+              </button>
+              <button
+                onClick={() => handleDelete(c.id)}
+                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+                title="Eliminar malla"
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+          ])}
+        />
       )}
 
       {/* Modal Crear/Editar */}
