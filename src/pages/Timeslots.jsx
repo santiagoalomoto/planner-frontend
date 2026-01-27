@@ -1,5 +1,7 @@
 // src/pages/Timeslots.jsx
 import React, { useEffect, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Clock, Plus, Edit2, Trash2, Calendar, Grid3x3 } from 'lucide-react'
 import api from '../api/axios'
 import Button from '../components/Button'
 import Table from '../components/Table'
@@ -127,55 +129,186 @@ export default function Timeslots() {
     }
   }
 
+  const [viewMode, setViewMode] = useState('calendar') // 'calendar' o 'table'
+
   // 🔹 Manejar cambios del formulario
   const handleChange = (e) => {
     const { name, value } = e.target
     setForm({ ...form, [name]: value })
   }
 
+  // Agrupar horarios por día
+  const groupedByDay = dayNames.map((day, index) => ({
+    day,
+    dayIndex: index + 1,
+    slots: timeslots.filter(t => t.day_of_week === index + 1).sort((a, b) => a.start_time.localeCompare(b.start_time))
+  }))
+
   // 🔹 Renderizar acciones
   const renderActions = (t) => (
     <div className="flex gap-2 justify-center">
       <button
         onClick={() => handleEdit(t)}
-        className="text-blue-600 hover:text-blue-800 transition"
+        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
         title="Editar horario"
       >
-        ✏️
+        <Edit2 size={16} />
       </button>
       <button
         onClick={() => handleDelete(t)}
-        className="text-red-600 hover:text-red-800 transition"
+        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
         title="Eliminar horario"
       >
-        🗑
+        <Trash2 size={16} />
       </button>
     </div>
   )
 
   return (
-    <div className="p-6 animate-fadeIn">
-      {/* 🔹 Encabezado */}
-      <div className="flex justify-between items-center mb-6">
-        <SectionTitle title="🕓 Gestión de Horarios" />
-        <Button
-          onClick={() => {
-            setShowModal(true)
-            setEditing(null)
-            setForm({ day_of_week: '', start_time: '', end_time: '', duration_minutes: '' })
-          }}
-          className="bg-blue-600 hover:bg-blue-700"
-        >
-          + Nuevo Horario
-        </Button>
+    <div className="space-y-6 animate-fadeIn">
+      {/* 🔹 Header con controles */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <Clock className="text-blue-700" size={28} />
+            Gestión de Horarios
+          </h2>
+          <p className="text-sm text-gray-600 mt-1">Configure las franjas horarias semanales</p>
+        </div>
+        <div className="flex gap-3">
+          {/* Toggle vista */}
+          <div className="flex bg-gray-100 rounded-lg p-1">
+            <button
+              onClick={() => setViewMode('calendar')}
+              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                viewMode === 'calendar' 
+                  ? 'bg-white text-blue-700 shadow-sm' 
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              <Calendar size={16} className="inline mr-1" />
+              Calendario
+            </button>
+            <button
+              onClick={() => setViewMode('table')}
+              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                viewMode === 'table' 
+                  ? 'bg-white text-blue-700 shadow-sm' 
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              <Grid3x3 size={16} className="inline mr-1" />
+              Tabla
+            </button>
+          </div>
+          
+          <Button
+            onClick={() => {
+              setShowModal(true)
+              setEditing(null)
+              setForm({ day_of_week: '', start_time: '', end_time: '', duration_minutes: '' })
+            }}
+            variant="primary"
+            icon={Plus}
+          >
+            Nuevo Horario
+          </Button>
+        </div>
       </div>
 
-      {/* 🔹 Tabla */}
+      {/* 🔹 Vista de Calendario */}
       {loading ? (
-        <div className="text-center py-8 text-gray-500 animate-pulse">Cargando horarios...</div>
+        <div className="text-center py-12">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
+          <p className="text-gray-500 mt-4">Cargando horarios...</p>
+        </div>
       ) : timeslots.length === 0 ? (
-        <div className="text-center py-10 bg-white rounded-xl shadow-sm text-gray-500">
-          No hay horarios registrados todavía.
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center py-16 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl border-2 border-dashed border-blue-200"
+        >
+          <Clock size={64} className="mx-auto text-blue-300 mb-4" />
+          <h3 className="text-lg font-semibold text-gray-700 mb-2">No hay horarios configurados</h3>
+          <p className="text-gray-500 text-sm">Comience creando su primera franja horaria</p>
+        </motion.div>
+      ) : viewMode === 'calendar' ? (
+        <div className="grid grid-cols-1 lg:grid-cols-7 gap-4">
+          {groupedByDay.map((dayData, idx) => (
+            <motion.div
+              key={dayData.day}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.05 }}
+              className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+            >
+              {/* Header del día */}
+              <div className="bg-gradient-to-br from-slate-700 to-blue-800 px-4 py-3 text-white">
+                <h3 className="font-bold text-sm text-center">{dayData.day}</h3>
+                <p className="text-xs text-center text-slate-200 mt-0.5">
+                  {dayData.slots.length} {dayData.slots.length === 1 ? 'bloque' : 'bloques'}
+                </p>
+              </div>
+              
+              {/* Bloques de horario */}
+              <div className="p-3 space-y-2 min-h-[200px]">
+                <AnimatePresence>
+                  {dayData.slots.map((slot, i) => (
+                    <motion.div
+                      key={slot.id || slot._id}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 10 }}
+                      transition={{ delay: i * 0.03 }}
+                      className="group relative bg-gradient-to-br from-blue-50 to-cyan-50 hover:from-blue-100 hover:to-cyan-100 rounded-lg p-3 border border-blue-200 hover:border-blue-400 transition-all cursor-pointer hover:shadow-md"
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full bg-gradient-to-br from-blue-600 to-cyan-600"></div>
+                          <span className="text-xs font-semibold text-gray-700">
+                            {slot.start_time}
+                          </span>
+                        </div>
+                        <span className="text-xs text-gray-500">
+                          {slot.end_time}
+                        </span>
+                      </div>
+                      
+                      <div className="flex items-center gap-1 text-xs text-gray-600 mb-2">
+                        <Clock size={12} />
+                        <span>{slot.duration_minutes} min</span>
+                      </div>
+                      
+                      {/* Acciones al hover */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-slate-800/0 to-blue-900/0 group-hover:from-slate-800/90 group-hover:to-blue-900/90 rounded-lg flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                        <button
+                          onClick={() => handleEdit(slot)}
+                          className="p-2 bg-white/10 backdrop-blur-sm rounded-lg hover:bg-white/20 transition-all"
+                          title="Editar"
+                        >
+                          <Edit2 size={14} className="text-white" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(slot)}
+                          className="p-2 bg-white/10 backdrop-blur-sm rounded-lg hover:bg-red-500 transition-all"
+                          title="Eliminar"
+                        >
+                          <Trash2 size={14} className="text-white" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+                
+                {dayData.slots.length === 0 && (
+                  <div className="flex flex-col items-center justify-center py-8 text-gray-400">
+                    <Clock size={24} className="mb-2 opacity-50" />
+                    <p className="text-xs">Sin bloques</p>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ))}
         </div>
       ) : (
         <div className="bg-white shadow-md rounded-xl overflow-hidden">

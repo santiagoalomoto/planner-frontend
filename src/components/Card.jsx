@@ -45,15 +45,23 @@ export default function Card({
 // Variante: Card de estadística
 export function StatCard({ icon: Icon, label, value, color = 'blue', trend }) {
   const colors = {
-    blue: 'from-blue-500 to-blue-600',
-    green: 'from-green-500 to-emerald-600',
-    purple: 'from-purple-500 to-violet-600',
-    orange: 'from-orange-500 to-amber-600',
-    red: 'from-red-500 to-rose-600'
+    blue: 'from-blue-600 to-blue-700',
+    slate: 'from-slate-600 to-slate-700',
+    indigo: 'from-indigo-600 to-indigo-700',
+    teal: 'from-teal-600 to-teal-700',
+    cyan: 'from-cyan-600 to-cyan-700',
+    green: 'from-green-600 to-emerald-700',
+    purple: 'from-purple-600 to-violet-700',
+    orange: 'from-orange-600 to-amber-700',
+    red: 'from-red-600 to-rose-700'
   }
 
   return (
-    <Card hover className="p-6">
+    <motion.div
+      whileHover={{ y: -4, scale: 1.02 }}
+      transition={{ type: "spring", stiffness: 300 }}
+      className="bg-white rounded-lg shadow-sm hover:shadow-lg border border-gray-200 hover:border-blue-300 transition-all duration-300 p-6"
+    >
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <p className="text-sm font-medium text-gray-600 mb-1">{label}</p>
@@ -68,13 +76,14 @@ export function StatCard({ icon: Icon, label, value, color = 'blue', trend }) {
         </div>
         {Icon && (
           <motion.div
-            whileHover={{ scale: 1.1, rotate: 5 }}
-            className={`p-3 rounded-xl bg-gradient-to-br ${colors[color]} shadow-lg`}
+            whileHover={{ scale: 1.15, rotate: 10 }}
+            transition={{ type: "spring", stiffness: 400 }}
+            className={`p-3 rounded-lg bg-gradient-to-br ${colors[color]} shadow-md`}
           >
-            <Icon size={24} className="text-white" />
+            <Icon size={28} className="text-white" />
           </motion.div>
         )}
       </div>
-    </Card>
+    </motion.div>
   )
 }

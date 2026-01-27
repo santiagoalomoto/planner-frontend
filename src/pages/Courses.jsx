@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import { BookOpen, Plus, Edit2, Trash2, Search, FileSpreadsheet } from 'lucide-react'
 import api from '../api/axios'
 import Button from '../components/Button'
 import Table from '../components/Table'
@@ -6,7 +8,6 @@ import Modal from '../components/Modal'
 import SectionTitle from '../components/SectionTitle'
 import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
-import { motion } from 'framer-motion'
 
 export default function Courses() {
   const [courses, setCourses] = useState([])
@@ -14,6 +15,7 @@ export default function Courses() {
   const [saving, setSaving] = useState(false)
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [searchTerm, setSearchTerm] = useState('')
 
   const [form, setForm] = useState({
     code: '',
@@ -137,55 +139,114 @@ export default function Courses() {
     <div className="flex gap-2 justify-center">
       <button
         onClick={() => handleEdit(course)}
-        className="text-blue-600 hover:text-blue-800 transition"
+        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
         title="Editar curso"
       >
-        ✏️
+        <Edit2 size={16} />
       </button>
       <button
         onClick={() => handleDelete(course)}
-        className="text-red-600 hover:text-red-800 transition"
+        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
         title="Eliminar curso"
       >
-        🗑
+        <Trash2 size={16} />
       </button>
     </div>
   )
 
+  // Filtrar cursos según búsqueda
+  const filteredCourses = courses.filter(course => 
+    course.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    course.code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    course.career?.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
   return (
-    <div className="p-6">
+    <div className="space-y-6">
       <ToastContainer position="top-right" autoClose={2500} />
 
+      {/* 🔹 Header con estadísticas */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="flex justify-between items-center mb-6"
+        className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-6 border border-blue-200"
       >
-        <SectionTitle title="📘 Gestión de Cursos" />
-        <Button
-          onClick={() => {
-            setShowModal(true)
-            setEditing(null)
-            resetForm()
-          }}
-          className="bg-blue-600 hover:bg-blue-700"
-        >
-          + Nuevo Curso
-        </Button>
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-3 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg shadow-md">
+              <BookOpen size={24} className="text-white" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Gestión de Cursos</h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Total: <span className="font-semibold text-blue-700">{courses.length}</span> cursos registrados
+              </p>
+            </div>
+          </div>
+          <Button
+            onClick={() => {
+              setShowModal(true)
+              setEditing(null)
+              resetForm()
+            }}
+            variant="primary"
+            icon={Plus}
+          >
+            Nuevo Curso
+          </Button>
+        </div>
       </motion.div>
+
+      {/* 🔹 Barra de búsqueda y acciones */}
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+          <input
+            type="text"
+            placeholder="Buscar por nombre, código o carrera..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          />
+        </div>
+        <button className="flex items-center gap-2 px-4 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-all border border-green-200">
+          <FileSpreadsheet size={18} />
+          <span className="text-sm font-medium">Exportar Excel</span>
+        </button>
+      </div>
+
+      {searchTerm && (
+        <p className="text-sm text-gray-600">
+          Mostrando <span className="font-semibold text-blue-700">{filteredCourses.length}</span> de {courses.length} resultados
+        </p>
+      )}
 
       {/* 📋 Tabla de cursos */}
       {loading ? (
-        <p className="text-gray-500 italic text-center py-10">Cargando cursos...</p>
-      ) : courses.length === 0 ? (
-        <p className="text-gray-500 italic text-center py-10">No hay cursos registrados.</p>
+        <div className="text-center py-12">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
+          <p className="text-gray-500 mt-4">Cargando cursos...</p>
+        </div>
+      ) : filteredCourses.length === 0 ? (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center py-16 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl border-2 border-dashed border-blue-200"
+        >
+          <BookOpen size={64} className="mx-auto text-blue-300 mb-4" />
+          <h3 className="text-lg font-semibold text-gray-700 mb-2">
+            {searchTerm ? 'No se encontraron resultados' : 'No hay cursos registrados'}
+          </h3>
+          <p className="text-gray-500 text-sm">
+            {searchTerm ? 'Intente con otros términos de búsqueda' : 'Comience creando su primer curso'}
+          </p>
+        </motion.div>
       ) : (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
-          className="bg-white shadow-md rounded-xl overflow-hidden"
+          className="bg-white shadow-md rounded-xl overflow-hidden border border-gray-200"
         >
           <Table
             headers={[
@@ -197,7 +258,7 @@ export default function Courses() {
               'Tipo de Aula',
               'Acciones',
             ]}
-            data={courses.map((c) => [
+            data={filteredCourses.map((c) => [
               c.code || '—',
               c.name,
               c.career || '—',

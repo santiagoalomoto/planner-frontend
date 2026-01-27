@@ -162,25 +162,33 @@ export default function Navbar() {
                       <NavLink to={link.to} className={linkClass} onClick={() => setOpen(false)}>
                         {({ isActive }) => (
                           <>
-                            <div className={`p-2 rounded-md transition-all duration-200 ${
-                              isActive 
-                                ? 'bg-blue-600/10' 
-                                : 'bg-slate-100 group-hover:bg-blue-50'
-                            }`}>
+                            <motion.div 
+                              className={`p-2 rounded-md transition-all duration-200 ${
+                                isActive 
+                                  ? 'bg-blue-600/10' 
+                                  : 'bg-slate-100 group-hover:bg-gradient-to-br group-hover:from-blue-50 group-hover:to-cyan-50'
+                              }`}
+                              whileHover={{ scale: 1.1 }}
+                              transition={{ type: "spring", stiffness: 300 }}
+                            >
                               <link.icon size={18} className={isActive ? 'text-white' : 'text-slate-600 group-hover:text-blue-700'} />
-                            </div>
+                            </motion.div>
                             <div className="flex-1">
                               <div className="font-medium">{link.title}</div>
                               {link.description && (
                                 <div className={`text-xs mt-0.5 ${
-                                  isActive ? 'text-blue-100' : 'text-gray-500 group-hover:text-gray-600'
+                                  isActive ? 'text-blue-100' : 'text-gray-500 group-hover:text-blue-600'
                                 }`}>
                                   {link.description}
                                 </div>
                               )}
                             </div>
                             {isActive && (
-                              <div className="w-1 h-8 bg-white rounded-sm"></div>
+                              <motion.div 
+                                className="w-1 h-8 bg-gradient-to-b from-blue-400 to-cyan-400 rounded-sm shadow-sm"
+                                layoutId="activeIndicator"
+                                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                              />
                             )}
                           </>
                         )}
