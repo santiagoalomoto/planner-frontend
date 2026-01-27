@@ -9,6 +9,7 @@ export default function Students() {
   const [students, setStudents] = useState([])
   const [courses, setCourses] = useState([])
   const [semesters, setSemesters] = useState([])
+  const [curriculums, setCurriculums] = useState([])
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
 
@@ -17,19 +18,22 @@ export default function Students() {
   const [email, setEmail] = useState('')
   const [courseId, setCourseId] = useState('')
   const [semesterId, setSemesterId] = useState('')
+  const [curriculumId, setCurriculumId] = useState('')
 
-  // 🔹 Obtener cursos y semestres
+  // 🔹 Obtener cursos, semestres y mallas
   const fetchRelations = async () => {
     try {
-      const [resCourses, resSemesters] = await Promise.all([
+      const [resCourses, resSemesters, resCurriculums] = await Promise.all([
         api.get('/courses'),
         api.get('/semesters'),
+        api.get('/curriculums'),
       ])
       setCourses(resCourses.data)
       setSemesters(resSemesters.data)
+      setCurriculums(resCurriculums.data)
     } catch (err) {
-      console.error('Error al obtener cursos o semestres:', err)
-      alert('❌ No se pudieron cargar los cursos o semestres.')
+      console.error('Error al obtener datos:', err)
+      alert('❌ No se pudieron cargar los datos necesarios.')
     }
   }
 
@@ -42,6 +46,7 @@ export default function Students() {
         ...s,
         courseName: s.course?.name || '—',
         semesterName: s.semester?.name || '—',
+        curriculumName: s.curriculum?.name || '—',
       }))
       setStudents(mapped)
     } catch (err) {
@@ -84,6 +89,7 @@ export default function Students() {
     setEmail('')
     setCourseId('')
     setSemesterId('')
+    setCurriculumId('')
     setShowModal(true)
   }
 
@@ -94,6 +100,7 @@ export default function Students() {
     setEmail(student.email || '')
     setCourseId(student.courseId || '')
     setSemesterId(student.semesterId || '')
+    setCurriculumId(student.curriculum_id || '')
     setShowModal(true)
   }
 
@@ -108,6 +115,7 @@ export default function Students() {
         courseId,
         semesterId,
         ...(email && { email: email.trim() }),
+        ...(curriculumId && { curriculum_id: parseInt(curriculumId) }),
       }
 
       if (editingStudent) {
@@ -116,6 +124,7 @@ export default function Students() {
           ...res.data,
           courseName: res.data.course?.name || '—',
           semesterName: res.data.semester?.name || '—',
+          curriculumName: res.data.curriculum?.name || '—',
         }
         setStudents((prev) =>
           prev.map((s) => (s.id === updated.id ? updated : s))
@@ -127,6 +136,7 @@ export default function Students() {
           ...res.data,
           courseName: res.data.course?.name || '—',
           semesterName: res.data.semester?.name || '—',
+          curriculumName: res.data.curriculum?.name || '—',
         }
         setStudents((prev) => [...prev, newStudent])
         alert('✅ Estudiante creado exitosamente.')
@@ -138,6 +148,7 @@ export default function Students() {
       setEmail('')
       setCourseId('')
       setSemesterId('')
+      setCurriculumId('')
     } catch (err) {
       console.error('Error al guardar estudiante:', err)
       const msg = err.response?.data?.message || err.message || 'Error desconocido'
@@ -200,10 +211,11 @@ export default function Students() {
       ) : (
         <div className="bg-white shadow-md rounded-xl overflow-hidden">
           <Table
-            headers={['Nombre', 'Correo', 'Curso', 'Semestre', 'Acciones']}
+            headers={['Nombre', 'Correo', 'Malla Curricular', 'Curso', 'Semestre', 'Acciones']}
             data={students.map((s) => [
               s.name,
               s.email || '—',
+              s.curriculumName,
               s.courseName,
               s.semesterName,
               renderActions(s),
@@ -239,6 +251,29 @@ export default function Students() {
               className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
               placeholder="Ej: juan@email.com"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1 text-gray-600">
+              Malla Curricular <span className="text-gray-400">(opcional)</span>
+            </label>
+            <select
+              value={curriculumId}
+              onChange={(e) => setCurriculumId(e.target.value)}
+              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+            >
+              <option value="">Sin malla asignada</option>
+              {curriculums.map((curr) => (
+                <option key={curr.id} value={curr.id}>
+                  {curr.code} - {curr.name}
+                </option>
+              ))}
+            </select>
+            {curriculumId && (
+              <p className="text-xs text-gray-500 mt-1">
+                ℹ️ El estudiante seguirá esta malla curricular
+              </p>
+            )}
           </div>
 
           <div>
