@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
 import { GraduationCap, Plus, Edit2, Trash2 } from 'lucide-react'
 import api from '../api/axios'
 import Button from '../components/Button'
@@ -99,11 +98,7 @@ export default function Curriculums() {
   return (
     <div className="space-y-6">
       {/* 🔹 Header con estadísticas */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl p-6 border border-teal-200"
-      >
+      <div className="bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl p-6 border border-teal-200">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-gradient-to-br from-teal-600 to-teal-700 rounded-lg shadow-md">
@@ -128,7 +123,7 @@ export default function Curriculums() {
             Nueva Malla
           </Button>
         </div>
-      </motion.div>
+      </div>
 
       {loading ? (
         <div className="text-center py-12">
@@ -136,15 +131,11 @@ export default function Curriculums() {
           <p className="text-gray-500 mt-4">Cargando mallas curriculares...</p>
         </div>
       ) : curriculums.length === 0 ? (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center py-16 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl border-2 border-dashed border-teal-200"
-        >
+        <div className="text-center py-16 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl border-2 border-dashed border-teal-200">
           <GraduationCap size={64} className="mx-auto text-teal-300 mb-4" />
           <h3 className="text-lg font-semibold text-gray-700 mb-2">No hay mallas curriculares registradas</h3>
           <p className="text-gray-500 text-sm">Comience creando su primera malla curricular</p>
-        </motion.div>
+        </div>
       ) : (
         <Table
           title="Mallas_Curriculares"

@@ -1,20 +1,25 @@
 // src/pages/Rooms.jsx
 import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { DoorOpen, Plus, Edit2, Trash2 } from 'lucide-react'
+import { DoorOpen, Plus, Edit2, Trash2, Map } from 'lucide-react'
 import Card from '../components/Card'
 import SectionTitle from '../components/SectionTitle'
 import Button from '../components/Button'
 import Table from '../components/Table'
 import Modal from '../components/Modal'
 import Input from '../components/Input'
+import RoomMap from '../components/RoomMap'
 import api from '../api/axios'
 
 export default function Rooms() {
   const [rooms, setRooms] = useState([])
+  const [sections, setSections] = useState([])
+  const [enrollments, setEnrollments] = useState([])
   const [loading, setLoading] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
+  const [selectedRoom, setSelectedRoom] = useState(null)
+  const [showMap, setShowMap] = useState(false)
 
   const [form, setForm] = useState({
     id: null,
@@ -25,15 +30,27 @@ export default function Rooms() {
     features: '',
   })
 
-  // 🔄 Obtener salas
+  // 🔄 Obtener salas y secciones
   const fetchRooms = async () => {
     setLoading(true)
     try {
-      const res = await api.get('/rooms')
-      setRooms(res.data || [])
+      const [roomsRes, sectionsRes, enrollmentsRes] = await Promise.all([
+        api.get('/rooms'),
+        api.get('/sections'),
+        api.get('/student-sections')
+      ])
+      
+      console.log('📊 Datos cargados:')
+      console.log('- Rooms:', roomsRes.data?.length || 0)
+      console.log('- Sections:', sectionsRes.data?.length || 0)
+      console.log('- Enrollments:', enrollmentsRes.data?.length || 0, enrollmentsRes.data)
+      
+      setRooms(roomsRes.data || [])
+      setSections(sectionsRes.data || [])
+      setEnrollments(enrollmentsRes.data || [])
     } catch (err) {
-      console.error('❌ Error cargando salas:', err)
-      alert('❌ No se pudieron cargar las salas.')
+      console.error('❌ Error cargando datos:', err)
+      alert('❌ No se pudieron cargar los datos.')
     } finally {
       setLoading(false)
     }
@@ -127,8 +144,39 @@ export default function Rooms() {
   }
 
   // 🔹 Renderizar acciones
-  const renderActions = room => (
+  const renderActions = room => {
+    // Obtener secciones asignadas a esta aula con su número real de estudiantes
+    const sectionsInRoom = sections.filter(s => s.assigned_room?.id === room.id).map(section => {
+      // Contar estudiantes REALMENTE matriculados en esta sección
+      const enrolledCount = enrollments.filter(e => {
+        const sectionId = e.section?.id || e.sectionId
+        return sectionId === section.id || String(sectionId) === String(section.id)
+      }).length
+      
+      console.log(`Sección ${section.code}: ${enrolledCount} estudiantes matriculados de ${enrollments.length} totales`)
+      
+      return {
+        ...section,
+        enrolledStudents: enrolledCount
+      }
+    })
+    
+    return (
     <div className="flex gap-2">
+      <button
+        onClick={() => {
+          console.log('Abriendo mapa para aula:', room.name, 'con secciones:', sectionsInRoom)
+          setSelectedRoom({ ...room, sections: sectionsInRoom })
+          setShowMap(true)
+        }}
+        className="group relative p-2 bg-green-50 text-green-600 hover:bg-green-600 hover:text-white rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
+        title="Ver mapa del aula"
+      >
+        <Map size={16} />
+        <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+          Ver Mapa
+        </span>
+      </button>
       <button
         onClick={() => handleEdit(room)}
         className="group relative p-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
@@ -150,7 +198,8 @@ export default function Rooms() {
         </span>
       </button>
     </div>
-  )
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -302,6 +351,21 @@ export default function Rooms() {
           </div>
         </form>
       </Modal>
+
+      {/* 🔹 Modal de mapa del aula */}
+      {showMap && selectedRoom && (
+        <RoomMap
+          room={selectedRoom}
+          sections={selectedRoom.sections || []}
+          isOpen={showMap}
+          onClose={() => {
+            setShowMap(false)
+            setSelectedRoom(null)
+            // Recargar datos para reflejar nuevas asignaciones
+            fetchRooms()
+          }}
+        />
+      )}
     </div>
   )
 }

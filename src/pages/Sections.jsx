@@ -72,11 +72,23 @@ export default function Sections() {
 
     try {
       setLoading(true)
+      
+      // Preparar datos - convertir a string los IDs
+      const payload = {
+        offeringId: String(form.offeringId),
+        code: form.code,
+        capacity: Number(form.capacity),
+        assignedRoomId: form.assignedRoomId ? String(form.assignedRoomId) : undefined,
+        assignedTimeslotId: form.assignedTimeslotId ? String(form.assignedTimeslotId) : undefined,
+      }
+      
+      console.log('📤 Enviando sección:', payload)
+      
       if (editing) {
-        await updateSection(editing.id, form)
+        await updateSection(editing.id, payload)
         alert('✏️ Sección actualizada correctamente.')
       } else {
-        await createSection(form)
+        await createSection(payload)
         alert('✅ Sección creada exitosamente.')
       }
 
@@ -92,7 +104,8 @@ export default function Sections() {
       loadData()
     } catch (err) {
       console.error('Error al guardar sección:', err)
-      alert('❌ No se pudo guardar la sección.')
+      const errorMsg = err.response?.data?.message || err.message || 'Error desconocido'
+      alert('❌ No se pudo guardar la sección: ' + errorMsg)
     } finally {
       setLoading(false)
     }

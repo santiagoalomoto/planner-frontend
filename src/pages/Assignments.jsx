@@ -43,7 +43,7 @@ export default function Assignments() {
   const handleAssign = (section) => {
     setSelectedSection(section)
     setForm({
-      teacherId: section.assigned_teacher?.id || '',
+      teacherId: section.teacher?.id || '',
       roomId: section.assigned_room?.id || '',
       timeslotId: section.assigned_timeslot?.id || '',
     })
@@ -56,23 +56,27 @@ export default function Assignments() {
     if (!selectedSection) return
 
     try {
-      await api.patch(`/sections/${selectedSection.id}`, {
-        assigned_teacher_id: form.teacherId || null,
-        assigned_room_id: form.roomId || null,
-        assigned_timeslot_id: form.timeslotId || null,
-      })
+      const payload = {
+        teacherId: form.teacherId ? String(form.teacherId) : undefined,
+        assignedRoomId: form.roomId ? String(form.roomId) : undefined,
+        assignedTimeslotId: form.timeslotId ? String(form.timeslotId) : undefined,
+      }
+      
+      console.log('📤 Guardando asignación:', payload)
+      
+      await api.patch(`/sections/${selectedSection.id}`, payload)
       alert('✅ Asignación guardada correctamente')
       setShowModal(false)
-      fetchData()
+      fetchData() // Recargar datos para ver los cambios
     } catch (err) {
       console.error('Error al guardar:', err)
-      alert('❌ Error al guardar la asignación')
+      alert('❌ Error al guardar la asignación: ' + (err.response?.data?.message || err.message))
     }
   }
 
   // Estado de asignación
   const getAssignmentStatus = (section) => {
-    const hasTeacher = section.assigned_teacher
+    const hasTeacher = section.teacher
     const hasRoom = section.assigned_room
     const hasTimeslot = section.assigned_timeslot
 
@@ -108,9 +112,11 @@ export default function Assignments() {
             data={sections.map((sec) => [
               sec.code || '—',
               sec.offering?.course?.name || '—',
-              sec.assigned_teacher?.name || '—',
+              sec.teacher?.name || '—',
               sec.assigned_room?.name || '—',
-              sec.assigned_timeslot?.name || '—',
+              (sec.assigned_timeslot?.startTime || sec.assigned_timeslot?.start_time) 
+                ? `${sec.assigned_timeslot.startTime || sec.assigned_timeslot.start_time} - ${sec.assigned_timeslot.endTime || sec.assigned_timeslot.end_time}` 
+                : '—',
               getAssignmentStatus(sec),
               <button
                 onClick={() => handleAssign(sec)}
