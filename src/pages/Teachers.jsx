@@ -4,6 +4,7 @@ import Button from '../components/Button'
 import Table from '../components/Table'
 import Modal from '../components/Modal'
 import SectionTitle from '../components/SectionTitle'
+import { UserPlus, Users, Edit2, Trash2 } from 'lucide-react'
 
 export default function Teachers() {
   const [teachers, setTeachers] = useState([])
@@ -109,35 +110,46 @@ export default function Teachers() {
     <div className="flex justify-center gap-2">
       <button
         onClick={() => handleEdit(t)}
-        className="text-blue-600 hover:text-blue-800 transition"
+        className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-all"
         title="Editar docente"
       >
-        ✏️
+        <Edit2 size={18} />
       </button>
       <button
         onClick={() => handleDelete(t.id)}
-        className="text-red-600 hover:text-red-800 transition"
+        className="p-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-lg transition-all"
         title="Eliminar docente"
       >
-        🗑
+        <Trash2 size={18} />
       </button>
     </div>
   )
 
   return (
     <div className="p-6 animate-fadeIn">
-      {/* 🔹 Encabezado */}
-      <div className="flex justify-between items-center mb-6">
-        <SectionTitle title="👨‍🏫 Gestión de Docentes" />
+      {/* 🔹 Encabezado mejorado */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-blue-600/10 rounded-xl">
+            <Users size={32} className="text-blue-700" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-blue-900 flex items-center gap-2">
+              Gestión de Docentes
+            </h1>
+            <p className="text-blue-700 text-sm mt-1">Administra los profesores de la institución</p>
+          </div>
+        </div>
         <Button
           onClick={() => {
             setShowModal(true)
             setEditing(null)
             setForm({ name: '', email: '', max_weekly_hours: '', notes: '' })
           }}
-          className="bg-blue-600 hover:bg-blue-700"
+          className="bg-blue-600 hover:bg-blue-700 flex items-center gap-2 shadow-lg"
         >
-          + Nuevo Docente
+          <UserPlus size={18} />
+          Nuevo Docente
         </Button>
       </div>
 

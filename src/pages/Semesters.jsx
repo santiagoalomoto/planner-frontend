@@ -4,6 +4,7 @@ import Button from '../components/Button'
 import Table from '../components/Table'
 import Modal from '../components/Modal'
 import SectionTitle from '../components/SectionTitle'
+import { Calendar, Plus, Edit2, Trash2 } from 'lucide-react'
 
 export default function Semesters() {
   const [semesters, setSemesters] = useState([])
@@ -167,19 +168,19 @@ export default function Semesters() {
     <div className="flex gap-2 justify-center">
       <button
         onClick={() => handleEdit(semester)}
-        className="text-blue-600 hover:text-blue-800 transition"
+        className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-all"
         title="Editar"
         aria-label={`Editar ${semester.name}`}
       >
-        ✏️
+        <Edit2 size={18} />
       </button>
       <button
         onClick={() => handleDelete(semester)}
-        className="text-red-600 hover:text-red-800 transition"
+        className="p-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-lg transition-all"
         title="Eliminar"
         aria-label={`Eliminar ${semester.name}`}
       >
-        🗑
+        <Trash2 size={18} />
       </button>
     </div>
   )
@@ -190,41 +191,55 @@ export default function Semesters() {
   }
 
   return (
-    <div className="p-6 animate-fadeIn">
-      <div className="flex justify-between items-center mb-6">
-        <SectionTitle title="📅 Gestión de Semestres" />
-        <Button
-          onClick={() => {
-            setShowModal(true)
-            setEditing(null)
-            setForm({ name: '', year: '', start_date: '', end_date: '' })
-          }}
-          className="bg-blue-600 hover:bg-blue-700"
-        >
-          + Nuevo Semestre
-        </Button>
+    <div>
+      {/* Encabezado institucional */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-3 bg-blue-600/10 rounded-xl">
+          <Calendar size={32} className="text-blue-700" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold text-blue-900">Semestres</h2>
+          <p className="text-blue-700 text-sm mt-1">Configura y gestiona los semestres académicos</p>
+        </div>
       </div>
 
-      {loading ? (
-        <div className="text-center py-8 text-gray-500 animate-pulse">Cargando semestres...</div>
-      ) : semesters.length === 0 ? (
-        <div className="text-center py-10 bg-white rounded-xl shadow-sm text-gray-500">
-          No hay semestres registrados todavía.
+      {/* Contenido */}
+      <div className="space-y-6">
+        {/* Botón para crear nuevo */}
+        <div className="flex justify-end">
+          <Button
+            onClick={() => {
+              setShowModal(true)
+              setEditing(null)
+              setForm({ name: '', year: '', start_date: '', end_date: '' })
+            }}
+            className="bg-blue-600 hover:bg-blue-700 flex items-center gap-2"
+          >
+            <Plus size={18} /> Nuevo Semestre
+          </Button>
         </div>
-      ) : (
-        <div className="bg-white shadow-md rounded-xl overflow-hidden">
-          <Table
-            headers={['Nombre', 'Año', 'Fechas', 'Estado', 'Acciones']}
-            data={semesters.map((s) => [
-              s.name,
-              isoGetYear(s.start_date),
-              `${isoDateToDisplay(s.start_date)} → ${isoDateToDisplay(s.end_date)}`,
+
+        {loading ? (
+          <div className="text-center py-8 text-gray-500 animate-pulse">Cargando semestres...</div>
+        ) : semesters.length === 0 ? (
+          <div className="text-center py-10 bg-white rounded-xl shadow-sm text-gray-500">
+            No hay semestres registrados todavía.
+          </div>
+        ) : (
+          <div className="bg-white shadow-md rounded-xl overflow-hidden">
+            <Table
+              headers={['Nombre', 'Año', 'Fechas', 'Estado', 'Acciones']}
+              data={semesters.map((s) => [
+                s.name,
+                isoGetYear(s.start_date),
+                `${isoDateToDisplay(s.start_date)} → ${isoDateToDisplay(s.end_date)}`,
               renderStatus(s.status),
               renderActions(s),
             ])}
           />
         </div>
       )}
+      </div>
 
       {/* Modal Crear/Editar */}
       <Modal

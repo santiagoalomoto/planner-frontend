@@ -7,7 +7,7 @@ import {
 } from '../api/auditLogs'
 import Table from '../components/Table'
 import Button from '../components/Button'
-import SectionTitle from '../components/SectionTitle'
+import { ClipboardList, Search, Trash2 } from 'lucide-react'
 
 const AuditLogs = () => {
   const [logs, setLogs] = useState([])
@@ -91,12 +91,23 @@ const AuditLogs = () => {
   }
 
   return (
-    <div className="p-6">
-      <SectionTitle title="📜 Registros de Auditoría del Sistema" />
+    <div>
+      {/* Encabezado mejorado */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-3 bg-blue-600/10 rounded-xl">
+          <ClipboardList size={32} className="text-blue-700" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold text-blue-900">Auditoría</h2>
+          <p className="text-blue-700 text-sm mt-1">Registra y monitorea todas las acciones del sistema</p>
+        </div>
+      </div>
 
-      {/* 🔍 Filtros */}
-      <div className="bg-gray-50 p-4 rounded-xl shadow-sm mb-5">
-        <h3 className="font-semibold text-gray-700 mb-3">Filtros</h3>
+      {/* Contenido */}
+      <div className="space-y-6">
+        {/* Filtros */}
+        <div className="bg-gray-50 p-4 rounded-xl shadow-sm mb-5">
+          <h3 className="font-semibold text-gray-700 mb-3">Filtros</h3>
 
         <div className="flex flex-wrap gap-3 items-center">
           {/* Filtro por usuario */}
@@ -105,7 +116,7 @@ const AuditLogs = () => {
             value={filters.userId}
             onChange={(e) => setFilters({ ...filters, userId: e.target.value })}
           >
-            <option value="">👤 Todos los usuarios</option>
+            <option value="">Todos los usuarios</option>
             {users.map((user) => (
               <option key={user.id} value={user.id}>
                 {user.name || user.username || user.email || `ID: ${user.id}`}
@@ -119,7 +130,7 @@ const AuditLogs = () => {
             value={filters.entityType}
             onChange={(e) => setFilters({ ...filters, entityType: e.target.value })}
           >
-            <option value="">🏷️ Todas las entidades</option>
+            <option value="">Todas las entidades</option>
             {entities.map((ent) => (
               <option key={ent.value} value={ent.value}>
                 {ent.label}
@@ -127,34 +138,37 @@ const AuditLogs = () => {
             ))}
           </select>
 
-          <Button onClick={fetchLogs}>🔍 Buscar</Button>
+          <Button onClick={fetchLogs}>Buscar</Button>
           <Button onClick={handleClear} variant="danger">
-            🗑 Limpiar todo
+            Limpiar todo
           </Button>
         </div>
       </div>
 
-      {/* 📋 Tabla de logs */}
-      {loading ? (
-        <p className="text-gray-500 italic">Cargando registros...</p>
-      ) : logs.length === 0 ? (
-        <p className="text-gray-500 italic">No hay registros de auditoría disponibles.</p>
-      ) : (
-        <Table
-          headers={['👤 Usuario', '🛠 Acción', '📁 Entidad', '🆔 ID Entidad', '🕒 Fecha']}
-          data={logs.map((log) => [
-            log.user?.name ||
-              log.user?.username ||
-              log.user?.email ||
-              log.user_id ||
-              '—',
-            log.action,
-            log.entity_type,
-            log.entity_id || '—',
-            new Date(log.created_at).toLocaleString(),
-          ])}
-        />
-      )}
+      {/* Tabla de logs */}
+      <div className="space-y-6">
+        {loading ? (
+          <p className="text-gray-500 italic">Cargando registros...</p>
+        ) : logs.length === 0 ? (
+          <p className="text-gray-500 italic">No hay registros de auditoría disponibles.</p>
+        ) : (
+          <Table
+            headers={['Usuario', 'Acción', 'Entidad', 'ID Entidad', 'Fecha']}
+            data={logs.map((log) => [
+              log.user?.name ||
+                log.user?.username ||
+                log.user?.email ||
+                log.user_id ||
+                '—',
+              log.action,
+              log.entity_type,
+              log.entity_id || '—',
+              new Date(log.created_at).toLocaleString(),
+            ])}
+          />
+        )}
+      </div>
+      </div>
     </div>
   )
 }

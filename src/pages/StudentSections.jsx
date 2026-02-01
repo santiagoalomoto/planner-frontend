@@ -9,6 +9,7 @@ import Button from '../components/Button'
 import Table from '../components/Table'
 import Modal from '../components/Modal'
 import SectionTitle from '../components/SectionTitle'
+import { GraduationCap, Edit2, Trash2 } from 'lucide-react'
 
 export default function StudentSections() {
   const [relations, setRelations] = useState([])
@@ -123,22 +124,22 @@ export default function StudentSections() {
     }
   }
 
-  // 🔹 Renderizar acciones
+  // 🔹 Renderizar acciones (botones estilizados)
   const renderActions = (relation) => (
     <div className="flex gap-2 justify-center">
       <button
         onClick={() => handleEdit(relation)}
-        className="text-blue-600 hover:text-blue-800 transition"
+        className="p-2 rounded-lg bg-white shadow-sm hover:shadow-md border border-blue-100 text-blue-600"
         title="Editar asignación"
       >
-        ✏️
+        <Edit2 size={16} />
       </button>
       <button
         onClick={() => handleDelete(relation.id)}
-        className="text-red-600 hover:text-red-800 transition"
+        className="p-2 rounded-lg bg-white shadow-sm hover:shadow-md border border-red-100 text-red-600"
         title="Eliminar asignación"
       >
-        🗑
+        <Trash2 size={16} />
       </button>
     </div>
   )
@@ -152,27 +153,28 @@ export default function StudentSections() {
 
   return (
     <div className="p-6 animate-fadeIn">
-      <div className="flex justify-between items-center mb-6">
-        <SectionTitle title="🎓 Asignaciones de Estudiantes" />
+      {/* Encabezado tipo sección (alineado con Gestión de Docentes) */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <input
-            type="text"
-            placeholder="Buscar estudiante o sección..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring focus:ring-blue-100 focus:border-blue-500"
-          />
-          <Button
-            onClick={() => {
-              setShowModal(true)
-              setEditing(null)
-              setForm({ studentId: '', sectionId: '' })
-            }}
-            className="bg-blue-600 hover:bg-blue-700"
-          >
-            + Nueva Asignación
-          </Button>
+          <div className="p-3 bg-blue-600/10 rounded-xl">
+            <GraduationCap size={32} className="text-blue-700" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-blue-900">Asignaciones de Estudiantes</h1>
+            <p className="text-blue-700 text-sm mt-1">Gestiona la asignación de estudiantes a secciones</p>
+          </div>
         </div>
+        <Button
+          onClick={() => {
+            setShowModal(true)
+            setEditing(null)
+            setForm({ studentId: '', sectionId: '' })
+          }}
+          className="bg-blue-600 hover:bg-blue-700 flex items-center gap-2 shadow-lg"
+        >
+          <GraduationCap size={18} />
+          Nueva Asignación
+        </Button>
       </div>
 
       {/* Tabla de asignaciones */}

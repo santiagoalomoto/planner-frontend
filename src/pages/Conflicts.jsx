@@ -3,6 +3,7 @@ import api from '../api/axiosConfig';
 import Table from '../components/Table';
 import Button from '../components/Button';
 import Modal from '../components/Modal';
+import { AlertTriangle } from 'lucide-react';
 
 export default function Conflicts() {
   const [conflicts, setConflicts] = useState([]);
@@ -77,22 +78,35 @@ export default function Conflicts() {
   const entityOptions = entityType === 'professor' ? professors : students;
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-semibold">⚠️ Conflictos</h2>
-        <Button onClick={() => setShowModal(true)}>+ Nuevo Conflicto</Button>
+    <div>
+      {/* Encabezado mejorado */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-3 bg-blue-600/10 rounded-xl">
+          <AlertTriangle size={32} className="text-blue-700" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold text-blue-900">Conflictos</h2>
+          <p className="text-blue-700 text-sm mt-1">Detecta y gestiona conflictos del sistema</p>
+        </div>
       </div>
 
-      {loading ? (
-        <p>Cargando conflictos...</p>
-      ) : conflicts.length === 0 ? (
-        <p>No se encontraron conflictos.</p>
-      ) : (
-        <Table
-          headers={['Tipo', 'Entidad', 'Descripción']}
-          data={conflicts.map((c) => [c.type, c.entity_name || '-', c.description])}
-        />
-      )}
+      {/* Contenido */}
+      <div className="space-y-6">
+        <div className="flex justify-end">
+          <Button onClick={() => setShowModal(true)}>+ Nuevo Conflicto</Button>
+        </div>
+
+        {loading ? (
+          <p>Cargando conflictos...</p>
+        ) : conflicts.length === 0 ? (
+          <p>No se encontraron conflictos.</p>
+        ) : (
+          <Table
+            headers={['Tipo', 'Entidad', 'Descripción']}
+            data={conflicts.map((c) => [c.type, c.entity_name || '-', c.description])}
+          />
+        )}
+      </div>
 
       <Modal open={showModal} title="Nuevo Conflicto" onClose={() => setShowModal(false)}>
         <form onSubmit={createConflict} className="space-y-3">

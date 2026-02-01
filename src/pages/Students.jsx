@@ -4,6 +4,7 @@ import Button from '../components/Button'
 import Table from '../components/Table'
 import Modal from '../components/Modal'
 import SectionTitle from '../components/SectionTitle'
+import { UserPlus, GraduationCap, Edit2, Trash2 } from 'lucide-react'
 
 export default function Students() {
   const [students, setStudents] = useState([])
@@ -174,28 +175,39 @@ export default function Students() {
     <div className="flex gap-2 justify-center">
       <button
         onClick={() => openEditModal(student)}
-        className="text-blue-600 hover:text-blue-800 transition"
+        className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-all"
         title="Editar estudiante"
       >
-        ✏️
+        <Edit2 size={18} />
       </button>
       <button
         onClick={() => deleteStudent(student.id)}
-        className="text-red-600 hover:text-red-800 transition"
+        className="p-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-lg transition-all"
         title="Eliminar estudiante"
       >
-        🗑
+        <Trash2 size={18} />
       </button>
     </div>
   )
 
   return (
     <div className="p-6 animate-fadeIn">
-      {/* 🔹 Header */}
-      <div className="flex justify-between items-center mb-6">
-        <SectionTitle title="🎓 Gestión de Estudiantes" />
-        <Button onClick={openCreateModal} className="bg-blue-600 hover:bg-blue-700">
-          + Nuevo Estudiante
+      {/* 🔹 Encabezado mejorado */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-blue-600/10 rounded-xl">
+            <GraduationCap size={32} className="text-blue-700" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-blue-900 flex items-center gap-2">
+              Gestión de Estudiantes
+            </h1>
+            <p className="text-blue-700 text-sm mt-1">Administra los estudiantes de la institución</p>
+          </div>
+        </div>
+        <Button onClick={openCreateModal} className="bg-blue-600 hover:bg-blue-700 flex items-center gap-2 shadow-lg">
+          <UserPlus size={18} />
+          Nuevo Estudiante
         </Button>
       </div>
 

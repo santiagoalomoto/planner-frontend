@@ -3,7 +3,7 @@ import api from '../api/axios'
 import Button from '../components/Button'
 import Table from '../components/Table'
 import Modal from '../components/Modal'
-import SectionTitle from '../components/SectionTitle'
+import { UserCheck, Edit2, Trash2 } from 'lucide-react'
 
 export default function Enrollments() {
   const [enrollments, setEnrollments] = useState([])
@@ -142,39 +142,50 @@ export default function Enrollments() {
     }
   }
 
-  // ­ƒö╣ Acciones
+  // Acciones
   const renderActions = (enr) => (
-    <div className="flex gap-2 justify-center">
+    <div className="flex justify-center gap-2">
       <button
         onClick={() => handleEdit(enr)}
-        className="text-blue-600 hover:text-blue-800 transition"
-        title="Editar inscripci├│n"
+        className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-all"
+        title="Editar inscripción"
       >
-        Ô£Å´©Å
+        <Edit2 size={16} />
       </button>
       <button
         onClick={() => handleDelete(enr.id)}
-        className="text-red-600 hover:text-red-800 transition"
-        title="Eliminar inscripci├│n"
+        className="p-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-lg transition-all"
+        title="Eliminar inscripción"
       >
-        ­ƒùæ
+        <Trash2 size={16} />
       </button>
     </div>
   )
 
   return (
-    <div className="p-6 animate-fadeIn">
-      <div className="flex justify-between items-center mb-6">
-        <SectionTitle title="­ƒÄô Gesti├│n de Inscripciones" />
+    <div className="animate-fadeIn">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-blue-600/10 rounded-xl">
+            <UserCheck size={32} className="text-blue-700" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-blue-900 flex items-center gap-2">
+              Inscripciones
+            </h1>
+            <p className="text-blue-700 text-sm mt-1">Maneja matrículas de estudiantes</p>
+          </div>
+        </div>
         <Button
           onClick={() => {
             setShowModal(true)
             setEditing(null)
             setForm({ studentId: '', offeringId: '', sectionId: '' })
           }}
-          className="bg-blue-600 hover:bg-blue-700"
+          className="bg-blue-600 hover:bg-blue-700 flex items-center gap-2 shadow-lg"
         >
-          + Nueva Inscripci├│n
+          <UserCheck size={18} />
+          Nueva Inscripción
         </Button>
       </div>
 

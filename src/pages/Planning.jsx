@@ -12,36 +12,37 @@ export default function Planning() {
   const [activeTab, setActiveTab] = useState('planner')
 
   const tabs = [
-    { id: 'planner', label: '✨ Planificador Unificado' },
+    { id: 'planner', label: 'Planificador Unificado' },
     { id: 'semesters', label: 'Configuración de Semestres' },
     { id: 'offerings', label: 'Configuración de Ofertas' },
   ]
 
   return (
     <div className="space-y-6">
-      {activeTab === 'planner' ? (
-        // Vista principal sin título duplicado
-        <AcademicPlanner />
-      ) : (
+      {/* Tabs arriba */}
+      <Tabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
+
+      {/* Contenido según tab seleccionado */}
+      {activeTab === 'planner' && <AcademicPlanner />}
+      
+      {activeTab === 'semesters' && (
         <>
           <SectionTitle 
             title="Configuración Avanzada" 
             subtitle="Gestiona semestres y ofertas académicas" 
           />
-          
-          <Tabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
-
-          <div className="mt-6">
-            {activeTab === 'semesters' && <Semesters />}
-            {activeTab === 'offerings' && <Offerings />}
-          </div>
+          <Semesters />
         </>
       )}
       
-      {activeTab === 'planner' && (
-        <div className="mt-6">
-          <Tabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
-        </div>
+      {activeTab === 'offerings' && (
+        <>
+          <SectionTitle 
+            title="Configuración Avanzada" 
+            subtitle="Gestiona semestres y ofertas académicas" 
+          />
+          <Offerings />
+        </>
       )}
     </div>
   )

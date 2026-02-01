@@ -15,7 +15,9 @@ export default function AcademicPlanner() {
   const [editingSection, setEditingSection] = useState(null)
   const [conflicts, setConflicts] = useState([])
   const [showHelp, setShowHelp] = useState(false)
-  
+  const [notification, setNotification] = useState({ type: '', message: '', visible: false })
+  const [showConflictsModal, setShowConflictsModal] = useState(false)
+
   const [form, setForm] = useState({
     offeringId: '',
     code: '',
@@ -175,20 +177,21 @@ export default function AcademicPlanner() {
         assignedRoomId: form.roomId ? String(form.roomId) : undefined,
         assignedTimeslotId: form.timeslotId ? String(form.timeslotId) : undefined
       }
-      
+
       if (editingSection) {
         await api.patch(`/sections/${editingSection.id}`, payload)
+        setNotification({ type: 'success', message: 'Sección actualizada exitosamente.', visible: true })
       } else {
         await api.post('/sections', payload)
+        setNotification({ type: 'success', message: 'Sección creada exitosamente.', visible: true })
       }
-      
-      console.log('✅ Sección guardada exitosamente!')
+
       setShowModal(false)
       resetForm()
       await loadSections()
     } catch (err) {
       console.error('❌ Error guardando sección:', err)
-      alert('Error: ' + (err.response?.data?.message || err.message))
+      setNotification({ type: 'error', message: 'Error: ' + (err.response?.data?.message || err.message), visible: true })
     } finally {
       setLoading(false)
     }
@@ -212,10 +215,11 @@ export default function AcademicPlanner() {
     
     try {
       await api.delete(`/sections/${id}`)
+      setNotification({ type: 'success', message: 'Sección eliminada correctamente.', visible: true })
       loadSections()
     } catch (err) {
       console.error('Error eliminando:', err)
-      alert('Error al eliminar')
+      setNotification({ type: 'error', message: 'Error al eliminar la sección.', visible: true })
     }
   }
 
@@ -272,7 +276,66 @@ export default function AcademicPlanner() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
+      {/* Notificación global */}
+      {notification.visible && (
+        <div className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl shadow-lg font-semibold flex items-center gap-3 text-white ${
+          notification.type === 'success' ? 'bg-green-600' : notification.type === 'error' ? 'bg-red-600' : 'bg-amber-500'
+        }`}>
+          {notification.type === 'success' && <CheckCircle size={20} />}
+          {notification.type === 'error' && <AlertTriangle size={20} />}
+          {notification.type === 'warning' && <AlertTriangle size={20} />}
+          <span>{notification.message}</span>
+          <button className="ml-4 px-2 py-1 bg-white/20 rounded" onClick={() => setNotification({ ...notification, visible: false })}>Cerrar</button>
+        </div>
+      )}
+
+      {/* Botón flotante de conflictos (solo si no hay modal abierto) */}
+      {conflicts.length > 0 && !showModal && (
+        <button
+          className="fixed right-6 bottom-8 z-50 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg flex items-center gap-2 px-5 py-3 font-semibold text-base animate-bounce"
+          onClick={() => setShowConflictsModal(true)}
+          title="Ver conflictos y sugerencias"
+        >
+          <AlertTriangle size={22} className="mr-1" />
+          {conflicts.length} Conflicto{conflicts.length > 1 ? 's' : ''}
+        </button>
+      )}
+
+      {/* Modal de conflictos y sugerencias */}
+      {showConflictsModal && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 relative">
+            <button
+              className="absolute top-3 right-3 text-gray-400 hover:text-gray-700 text-xl font-bold"
+              onClick={() => setShowConflictsModal(false)}
+              title="Cerrar"
+            >
+              ×
+            </button>
+            <h3 className="text-lg font-bold text-blue-900 mb-2 flex items-center gap-2">
+              <AlertTriangle size={20} className="text-amber-600" />
+              Conflictos y Sugerencias
+            </h3>
+            <ul className="space-y-2 mb-4">
+              {conflicts.map((conflict, idx) => (
+                <li key={idx} className="text-amber-700 text-sm flex gap-2 items-start">
+                  <AlertTriangle size={16} className="mt-0.5" />
+                  <span>{conflict.message}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-2 text-xs text-blue-700">
+              <b>Sugerencias:</b>
+              <ul className="list-disc list-inside mt-1">
+                <li>Verifica disponibilidad de docentes y aulas.</li>
+                <li>Evita asignar horarios saturados.</li>
+                <li>Resuelve conflictos antes de guardar para evitar problemas futuros.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Header */}
       <div className="bg-gradient-to-br from-slate-700 via-blue-800 to-blue-900 text-white p-8 rounded-2xl shadow-xl">
         <div className="flex items-center gap-4 mb-4">

@@ -4,6 +4,7 @@ import Button from '../components/Button'
 import Table from '../components/Table'
 import Modal from '../components/Modal'
 import SectionTitle from '../components/SectionTitle'
+import { BookOpen, Plus, Edit2, Trash2 } from 'lucide-react'
 
 export default function Offerings() {
   const [offerings, setOfferings] = useState([])
@@ -134,17 +135,17 @@ export default function Offerings() {
     <div className="flex gap-2 justify-center">
       <button
         onClick={() => handleEdit(off)}
-        className="text-blue-600 hover:text-blue-800 transition"
+        className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-all"
         title="Editar"
       >
-        ✏️
+        <Edit2 size={18} />
       </button>
       <button
         onClick={() => handleDelete(off.id)}
-        className="text-red-600 hover:text-red-800 transition"
+        className="p-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-lg transition-all"
         title="Eliminar"
       >
-        🗑
+        <Trash2 size={18} />
       </button>
     </div>
   )
@@ -156,44 +157,58 @@ export default function Offerings() {
   }
 
   return (
-    <div className="p-6 animate-fadeIn">
-      <div className="flex justify-between items-center mb-6">
-        <SectionTitle title="📘 Gestión de Ofertas de Curso" />
-        <Button
-          onClick={() => {
-            setShowModal(true)
-            setEditing(null)
-            setForm({ courseId: '', semesterId: '', teacherId: '', expected_students: '' })
-          }}
-          className="bg-blue-600 hover:bg-blue-700"
-        >
-          + Nueva Oferta
-        </Button>
+    <div>
+      {/* Encabezado institucional */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-3 bg-blue-600/10 rounded-xl">
+          <BookOpen size={32} className="text-blue-700" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold text-blue-900">Ofertas de Curso</h2>
+          <p className="text-blue-700 text-sm mt-1">Configura las ofertas académicas disponibles</p>
+        </div>
       </div>
 
-      {loading ? (
-        <div className="text-center py-8 text-gray-500 animate-pulse">
-          Cargando ofertas...
+      {/* Contenido */}
+      <div className="space-y-6">
+        {/* Botón para crear nuevo */}
+        <div className="flex justify-end">
+          <Button
+            onClick={() => {
+              setShowModal(true)
+              setEditing(null)
+              setForm({ courseId: '', semesterId: '', teacherId: '', expected_students: '' })
+            }}
+            className="bg-blue-600 hover:bg-blue-700 flex items-center gap-2"
+          >
+            <Plus size={18} /> Nueva Oferta
+          </Button>
         </div>
-      ) : offerings.length === 0 ? (
-        <div className="text-center py-10 bg-white rounded-xl shadow-sm text-gray-500">
-          No hay ofertas registradas todavía.
-        </div>
-      ) : (
-        <div className="bg-white shadow-md rounded-xl overflow-hidden">
-          <Table
-            headers={['Curso', 'Semestre', 'Docente', 'Estudiantes', 'Estado', 'Acciones']}
-            data={offerings.map((o) => [
-              o.course?.name || '-',
-              o.semester?.name || '-',
-              o.teacher?.name || '(Sin asignar)',
-              o.expected_students || 0,
-              renderStatus(o.status || 'active'),
-              renderActions(o),
-            ])}
-          />
-        </div>
-      )}
+
+        {loading ? (
+          <div className="text-center py-8 text-gray-500 animate-pulse">
+            Cargando ofertas...
+          </div>
+        ) : offerings.length === 0 ? (
+          <div className="text-center py-10 bg-white rounded-xl shadow-sm text-gray-500">
+            No hay ofertas registradas todavía.
+          </div>
+        ) : (
+          <div className="bg-white shadow-md rounded-xl overflow-hidden">
+            <Table
+              headers={['Curso', 'Semestre', 'Docente', 'Estudiantes', 'Estado', 'Acciones']}
+              data={offerings.map((o) => [
+                o.course?.name || '-',
+                o.semester?.name || '-',
+                o.teacher?.name || '(Sin asignar)',
+                o.expected_students || 0,
+                renderStatus(o.status || 'active'),
+                renderActions(o),
+              ])}
+            />
+          </div>
+        )}
+      </div>
 
       {/* 🔹 Modal Crear/Editar */}
       <Modal
