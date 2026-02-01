@@ -236,95 +236,133 @@ export default function Students() {
         </div>
       )}
 
-      {/* 🔹 Modal Crear/Editar */}
+      {/* Modal Crear/Editar */}
       <Modal
         open={showModal}
         title={editingStudent ? 'Editar Estudiante' : 'Nuevo Estudiante'}
         onClose={() => setShowModal(false)}
       >
-        <form onSubmit={saveStudent} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">Nombre completo</label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              placeholder="Ej: Juan Pérez"
-              required
-            />
+        <form onSubmit={saveStudent} className="space-y-6">
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-blue-900">Información Personal</h3>
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Nombre completo
+                <span className="text-red-500">*</span>
+              </label>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400"
+                placeholder="Ej: Juan Pérez"
+                required
+              />
+              <span className="text-xs text-gray-500 font-normal">Nombre completo del estudiante</span>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Correo electrónico
+                <span className="text-gray-400 text-xs">(opcional)</span>
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400"
+                placeholder="Ej: juan@email.com"
+              />
+              <span className="text-xs text-gray-500 font-normal">Dirección de correo del estudiante</span>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">Correo electrónico</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              placeholder="Ej: juan@email.com"
-            />
+          <div className="space-y-4 border-t-2 border-gray-100 pt-4">
+            <h3 className="text-sm font-bold text-blue-900">Asignación Académica</h3>
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Malla Curricular
+                <span className="text-gray-400 text-xs">(opcional)</span>
+              </label>
+              <select
+                value={curriculumId}
+                onChange={(e) => setCurriculumId(e.target.value)}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400"
+              >
+                <option value="">Sin malla asignada</option>
+                {curriculums.map((curr) => (
+                  <option key={curr.id} value={curr.id}>
+                    {curr.code} - {curr.name}
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs text-gray-500 font-normal">Plan de estudios que seguirá el estudiante</span>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Curso
+                <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={courseId}
+                onChange={(e) => setCourseId(e.target.value)}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400"
+                required
+              >
+                <option value="">Seleccionar curso</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs text-gray-500 font-normal">Carrera o programa académico</span>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Semestre
+                <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={semesterId}
+                onChange={(e) => setSemesterId(e.target.value)}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400"
+                required
+              >
+                <option value="">Seleccionar semestre</option>
+                {semesters.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.year})
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs text-gray-500 font-normal">Período académico actual</span>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Malla Curricular <span className="text-gray-400">(opcional)</span>
-            </label>
-            <select
-              value={curriculumId}
-              onChange={(e) => setCurriculumId(e.target.value)}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
+              type="button"
+              onClick={() => {
+                setShowModal(false)
+                setEditingStudent(null)
+              }}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 border-2 border-gray-200 rounded-lg font-semibold transition-all"
             >
-              <option value="">Sin malla asignada</option>
-              {curriculums.map((curr) => (
-                <option key={curr.id} value={curr.id}>
-                  {curr.code} - {curr.name}
-                </option>
-              ))}
-            </select>
-            {curriculumId && (
-              <p className="text-xs text-gray-500 mt-1">
-                ℹ️ El estudiante seguirá esta malla curricular
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">Curso</label>
-            <select
-              value={courseId}
-              onChange={(e) => setCourseId(e.target.value)}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              required
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className={`flex-1 px-6 py-3 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl ${
+                editingStudent
+                  ? 'bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800'
+                  : 'bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900'
+              }`}
             >
-              <option value="">Seleccionar curso</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              {editingStudent ? 'Actualizar Estudiante' : 'Crear Estudiante'}
+            </button>
           </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">Semestre</label>
-            <select
-              value={semesterId}
-              onChange={(e) => setSemesterId(e.target.value)}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              required
-            >
-              <option value="">Seleccionar semestre</option>
-              {semesters.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.year})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 transition">
-            {editingStudent ? 'Actualizar' : 'Guardar'}
-          </Button>
         </form>
       </Modal>
     </div>

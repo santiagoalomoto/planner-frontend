@@ -203,59 +203,85 @@ export default function Users() {
         }}
         title={editing ? 'Editar Usuario' : 'Nuevo Usuario'}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Nombre de usuario"
-            name="username"
-            value={form.username}
-            onChange={handleChange}
-            placeholder="Ej: jdoe"
-            required
-          />
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Información de Acceso */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-blue-900">Información de Acceso</h3>
+            
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Nombre de Usuario <span className="text-red-500">*</span>
+                <span className="text-xs text-gray-500 font-normal">(Ej: jdoe)</span>
+              </label>
+              <input
+                name="username"
+                value={form.username}
+                onChange={handleChange}
+                placeholder="Ej: jdoe"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                required
+              />
+            </div>
 
-          <Input
-            label={editing ? 'Nueva contraseña (opcional)' : 'Contraseña'}
-            type="password"
-            name="password"
-            value={form.password}
-            onChange={handleChange}
-            placeholder="********"
-          />
-
-          <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">
-              Rol del usuario
-            </label>
-            <select
-              name="role"
-              value={form.role}
-              onChange={handleChange}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-            >
-              <option value="admin">Administrador</option>
-              <option value="coordinator">Coordinador</option>
-              <option value="teacher">Docente</option>
-              <option value="student">Estudiante</option>
-            </select>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                {editing ? 'Nueva Contraseña (Opcional)' : 'Contraseña'} <span className={editing ? '' : 'text-red-500'}>{!editing && '*'}</span>
+              </label>
+              <input
+                type="password"
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="••••••••"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                required={!editing}
+              />
+            </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button
-              color="secondary"
+          {/* Configuración */}
+          <div className="space-y-4 pt-4 border-t-2 border-gray-100">
+            <h3 className="text-sm font-bold text-blue-900">Configuración</h3>
+            
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Rol del Usuario <span className="text-red-500">*</span>
+              </label>
+              <select
+                name="role"
+                value={form.role}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              >
+                <option value="admin">Administrador</option>
+                <option value="coordinator">Coordinador</option>
+                <option value="teacher">Docente</option>
+                <option value="student">Estudiante</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
               type="button"
               onClick={() => {
                 setModalOpen(false)
                 setEditing(false)
               }}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all border-2 border-gray-200"
             >
               Cancelar
-            </Button>
-            <Button
+            </button>
+            <button
               type="submit"
-              className="bg-blue-600 hover:bg-blue-700 transition"
+              className={`flex-1 px-6 py-3 rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl ${
+                editing
+                  ? 'bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white'
+                  : 'bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900 text-white'
+              }`}
             >
-              {editing ? 'Actualizar' : 'Guardar'}
-            </Button>
+              {editing ? 'Actualizar Usuario' : 'Crear Usuario'}
+            </button>
           </div>
         </form>
       </Modal>

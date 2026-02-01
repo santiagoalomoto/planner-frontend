@@ -279,46 +279,132 @@ export default function Schedules() {
       {/* Modal de creación / edición */}
       <Modal
         open={showModal}
-        title={editingId ? 'Editar Horario' : 'Agregar nuevo horario'}
+        title={editingId ? 'Editar Asignación de Horario' : 'Nueva Asignación de Horario'}
         onClose={() => setShowModal(false)}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Selects */}
-          {[
-            { label: 'Aula', name: 'roomId', options: rooms, field: 'name' },
-            { label: 'Docente', name: 'teacherId', options: teachers, field: 'name' },
-            { label: 'Horario', name: 'timeslotId', options: timeslots, field: null },
-            { label: 'Sección', name: 'sectionId', options: sections, field: 'code' },
-            { label: 'Semestre', name: 'semesterId', options: semesters, field: 'name' },
-          ].map((f) => (
-            <div key={f.name}>
-              <label className="block text-sm font-medium text-gray-600 mb-1">
-                {f.label}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Información básica */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-blue-900">Asignación Principal</h3>
+            
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Semestre <span className="text-red-500">*</span>
               </label>
               <select
-                name={f.name}
-                value={form[f.name]}
+                name="semesterId"
+                value={form.semesterId}
                 onChange={handleChange}
-                className="w-full border p-2 rounded-md focus:ring focus:ring-blue-100"
+                required
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
               >
-                <option value="">Seleccionar {f.label.toLowerCase()}</option>
-                {f.options.map((opt) => (
+                <option value="">-- Selecciona un semestre --</option>
+                {semesters.map((opt) => (
                   <option key={opt.id} value={opt.id}>
-                    {f.field
-                      ? opt[f.field]
-                      : `Día ${opt.day_of_week} | ${opt.start_time} - ${opt.end_time}`}
+                    {opt.name}
                   </option>
                 ))}
               </select>
             </div>
-          ))}
 
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 transition"
-          >
-            {editingId ? 'Actualizar Horario' : 'Guardar Horario'}
-          </Button>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Sección <span className="text-red-500">*</span>
+              </label>
+              <select
+                name="sectionId"
+                value={form.sectionId}
+                onChange={handleChange}
+                required
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              >
+                <option value="">-- Selecciona una sección --</option>
+                {sections.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.code}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Recursos */}
+          <div className="space-y-4 pt-4 border-t-2 border-gray-100">
+            <h3 className="text-sm font-bold text-blue-900">Recursos</h3>
+            
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Aula <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
+              </label>
+              <select
+                name="roomId"
+                value={form.roomId}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              >
+                <option value="">-- Sin asignar --</option>
+                {rooms.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Docente <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
+              </label>
+              <select
+                name="teacherId"
+                value={form.teacherId}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              >
+                <option value="">-- Sin asignar --</option>
+                {teachers.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Horario <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
+              </label>
+              <select
+                name="timeslotId"
+                value={form.timeslotId}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              >
+                <option value="">-- Sin asignar --</option>
+                {timeslots.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    Día {opt.day_of_week} | {opt.start_time} - {opt.end_time}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
+              type="button"
+              onClick={() => setShowModal(false)}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all border-2 border-gray-200"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="flex-1 px-6 py-3 bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl"
+            >
+              {editingId ? 'Actualizar Horario' : 'Crear Horario'}
+            </button>
+          </div>
         </form>
       </Modal>
     </div>

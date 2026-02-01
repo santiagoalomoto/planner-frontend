@@ -178,7 +178,7 @@ export default function Teachers() {
         </div>
       )}
 
-      {/* 🔹 Modal Crear/Editar */}
+      {/* Modal Crear/Editar */}
       <Modal
         open={showModal}
         title={editing ? 'Editar Docente' : 'Nuevo Docente'}
@@ -187,79 +187,111 @@ export default function Teachers() {
           setEditing(null)
         }}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Nombre */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Nombre completo
-            </label>
-            <input
-              type="text"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              required
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              placeholder="Ej: Juan Pérez"
-            />
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Sección: Información Personal */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-blue-900">Información Personal</h3>
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Nombre completo
+                <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                required
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400"
+                placeholder="Ej: Juan Pérez"
+              />
+              <span className="text-xs text-gray-500 font-normal">Nombre completo del docente</span>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Correo electrónico
+                <span className="text-gray-400 text-xs">(opcional)</span>
+              </label>
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400"
+                placeholder="Ej: docente@instituto.edu"
+              />
+              <span className="text-xs text-gray-500 font-normal">Correo de contacto del docente</span>
+            </div>
           </div>
 
-          {/* Correo */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Correo electrónico
-            </label>
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              placeholder="Ej: docente@instituto.edu"
-            />
+          {/* Sección: Configuración de Disponibilidad */}
+          <div className="space-y-4 border-t-2 border-gray-100 pt-4">
+            <h3 className="text-sm font-bold text-blue-900">Configuración de Disponibilidad</h3>
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Horas máximas por semana
+                <span className="text-gray-400 text-xs">(opcional)</span>
+              </label>
+              <input
+                type="number"
+                name="max_weekly_hours"
+                value={form.max_weekly_hours}
+                onChange={handleChange}
+                min="0"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400"
+                placeholder="Ej: 20"
+              />
+              <span className="text-xs text-gray-500 font-normal">Límite de horas de clase por semana</span>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Notas
+                <span className="text-gray-400 text-xs">(opcional)</span>
+              </label>
+              <textarea
+                name="notes"
+                value={form.notes}
+                onChange={handleChange}
+                rows="3"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400 resize-none"
+                placeholder="Comentarios adicionales..."
+              />
+              <span className="text-xs text-gray-500 font-normal">Información adicional sobre el docente</span>
+            </div>
           </div>
 
-          {/* Horas semanales */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Horas máximas por semana
-            </label>
-            <input
-              type="number"
-              name="max_weekly_hours"
-              value={form.max_weekly_hours}
-              onChange={handleChange}
-              min="0"
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              placeholder="Ej: 20"
-            />
+          {/* Error display */}
+          {error && (
+            <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg">
+              <p className="text-red-700 font-medium text-sm">{error}</p>
+            </div>
+          )}
+
+          {/* Botones */}
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
+              type="button"
+              onClick={() => {
+                setShowModal(false)
+                setEditing(null)
+              }}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 border-2 border-gray-200 rounded-lg font-semibold transition-all"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className={`flex-1 px-6 py-3 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl ${
+                editing
+                  ? 'bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800'
+                  : 'bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900'
+              }`}
+            >
+              {editing ? 'Actualizar Docente' : 'Crear Docente'}
+            </button>
           </div>
-
-          {/* Notas */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Notas
-            </label>
-            <textarea
-              name="notes"
-              value={form.notes}
-              onChange={handleChange}
-              rows="2"
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              placeholder="Comentarios adicionales..."
-            />
-          </div>
-
-          {error && <p className="text-red-500 text-sm font-medium">{error}</p>}
-
-          <Button
-            type="submit"
-            className={`w-full ${
-              editing ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-blue-600 hover:bg-blue-700'
-            } transition`}
-          >
-            {editing ? 'Actualizar' : 'Guardar'}
-          </Button>
         </form>
       </Modal>
     </div>
