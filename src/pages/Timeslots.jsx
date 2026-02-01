@@ -334,18 +334,20 @@ export default function Timeslots() {
           setEditing(null)
         }}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Día */}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Día de la semana */}
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">Día de la semana</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Día de la Semana <span className="text-red-500">*</span>
+            </label>
             <select
               name="day_of_week"
               value={form.day_of_week}
               onChange={handleChange}
               required
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
             >
-              <option value="">Selecciona un día</option>
+              <option value="">-- Selecciona un día --</option>
               {dayNames.map((d, i) => (
                 <option key={i} value={i + 1}>
                   {d}
@@ -354,50 +356,75 @@ export default function Timeslots() {
             </select>
           </div>
 
-          {/* Hora inicio */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">Hora de inicio</label>
-            <input
-              type="time"
-              name="start_time"
-              value={form.start_time}
-              onChange={handleChange}
-              required
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-            />
-          </div>
+          {/* Horario */}
+          <div className="space-y-4 pt-4 border-t-2 border-gray-100">
+            <h3 className="text-sm font-bold text-blue-900">Configuración Horaria</h3>
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  Hora de Inicio <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="time"
+                  name="start_time"
+                  value={form.start_time}
+                  onChange={handleChange}
+                  required
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                />
+              </div>
 
-          {/* Hora fin */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">Hora de fin</label>
-            <input
-              type="time"
-              name="end_time"
-              value={form.end_time}
-              onChange={handleChange}
-              required
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-            />
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  Hora de Fin <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="time"
+                  name="end_time"
+                  value={form.end_time}
+                  onChange={handleChange}
+                  required
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Duración */}
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">Duración (minutos)</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Duración <span className="text-xs text-gray-500 font-normal">(Minutos)</span>
+            </label>
             <input
               type="number"
               name="duration_minutes"
               value={form.duration_minutes}
               onChange={handleChange}
               min="1"
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
               placeholder="Ej: 90"
               required
             />
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 transition">
-            {editing ? 'Actualizar' : 'Guardar'}
-          </Button>
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
+              type="button"
+              onClick={() => {
+                setShowModal(false)
+                setEditing(null)
+              }}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all border-2 border-gray-200"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="flex-1 px-6 py-3 bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl"
+            >
+              {editing ? 'Actualizar Horario' : 'Crear Horario'}
+            </button>
+          </div>
         </form>
       </Modal>
     </div>

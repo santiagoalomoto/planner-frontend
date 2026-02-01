@@ -132,24 +132,29 @@ export default function Assignments() {
       {/* Modal de Asignación */}
       <Modal
         open={showModal}
-        title={`Asignar recursos: ${selectedSection?.code}`}
+        title={`Asignar Recursos: ${selectedSection?.code}`}
         onClose={() => setShowModal(false)}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg">
+            <p className="text-sm text-blue-900"><span className="font-semibold">Sección:</span> {selectedSection?.code}</p>
+            <p className="text-sm text-blue-700 mt-1">Asigna los recursos disponibles a esta sección</p>
+          </div>
+
           {/* Profesor */}
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Profesor <span className="text-gray-400">(opcional)</span>
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Profesor <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
             </label>
             <select
               value={form.teacherId}
               onChange={(e) => setForm({ ...form, teacherId: e.target.value })}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
             >
-              <option value="">Sin asignar</option>
+              <option value="">-- Sin asignar --</option>
               {teachers.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name} {t.specialty ? `- ${t.specialty}` : ''}
+                  {t.name} {t.specialty ? `(${t.specialty})` : ''}
                 </option>
               ))}
             </select>
@@ -157,15 +162,15 @@ export default function Assignments() {
 
           {/* Aula */}
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Aula <span className="text-gray-400">(opcional)</span>
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Aula <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
             </label>
             <select
               value={form.roomId}
               onChange={(e) => setForm({ ...form, roomId: e.target.value })}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
             >
-              <option value="">Sin asignar</option>
+              <option value="">-- Sin asignar --</option>
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name} {r.capacity ? `(Capacidad: ${r.capacity})` : ''}
@@ -176,15 +181,15 @@ export default function Assignments() {
 
           {/* Horario */}
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Horario <span className="text-gray-400">(opcional)</span>
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Horario <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
             </label>
             <select
               value={form.timeslotId}
               onChange={(e) => setForm({ ...form, timeslotId: e.target.value })}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
             >
-              <option value="">Sin asignar</option>
+              <option value="">-- Sin asignar --</option>
               {timeslots.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name || `${t.day_of_week} ${t.start_time}-${t.end_time}`}
@@ -193,17 +198,20 @@ export default function Assignments() {
             </select>
           </div>
 
-          <div className="flex gap-2 pt-4">
-            <Button type="submit" className="flex-1 bg-blue-600 hover:bg-blue-700">
-              Guardar Asignación
-            </Button>
-            <Button
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
               type="button"
               onClick={() => setShowModal(false)}
-              className="flex-1 bg-gray-500 hover:bg-gray-600"
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all border-2 border-gray-200"
             >
               Cancelar
-            </Button>
+            </button>
+            <button
+              type="submit"
+              className="flex-1 px-6 py-3 bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl"
+            >
+              Guardar Asignación
+            </button>
           </div>
         </form>
       </Modal>

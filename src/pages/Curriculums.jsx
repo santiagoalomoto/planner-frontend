@@ -179,93 +179,124 @@ export default function Curriculums() {
         title={editing ? 'Editar Malla Curricular' : 'Nueva Malla Curricular'}
         onClose={() => setShowModal(false)}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Información Básica */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-blue-900">Información Básica</h3>
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  Código <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={form.code}
+                  onChange={(e) => setForm({ ...form, code: e.target.value })}
+                  required
+                  placeholder="IS-2024"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  Año <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  value={form.year}
+                  onChange={(e) => setForm({ ...form, year: parseInt(e.target.value) })}
+                  min="2000"
+                  max="2100"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                />
+              </div>
+            </div>
+
             <div>
-              <label className="block text-sm font-medium mb-1">Código</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Nombre <span className="text-red-500">*</span>
+              </label>
               <input
                 type="text"
-                value={form.code}
-                onChange={(e) => setForm({ ...form, code: e.target.value })}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
-                placeholder="IS-2024"
-                className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+                placeholder="Ingeniería de Sistemas 2024"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
               />
             </div>
+
             <div>
-              <label className="block text-sm font-medium mb-1">Año</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Programa/Carrera <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
+              </label>
               <input
-                type="number"
-                value={form.year}
-                onChange={(e) => setForm({ ...form, year: parseInt(e.target.value) })}
-                min="2000"
-                max="2100"
-                className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+                type="text"
+                value={form.program}
+                onChange={(e) => setForm({ ...form, program: e.target.value })}
+                placeholder="Ingeniería de Sistemas"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
               />
             </div>
           </div>
 
+          {/* Descripción */}
           <div>
-            <label className="block text-sm font-medium mb-1">Nombre</label>
-            <input
-              type="text"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              required
-              placeholder="Ingeniería de Sistemas 2024"
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Programa/Carrera</label>
-            <input
-              type="text"
-              value={form.program}
-              onChange={(e) => setForm({ ...form, program: e.target.value })}
-              placeholder="Ingeniería de Sistemas"
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Descripción</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Descripción <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
+            </label>
             <textarea
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               rows={3}
               placeholder="Plan de estudios para..."
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors resize-none"
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-2">Cursos de la Malla</label>
-            <div className="max-h-48 overflow-y-auto border rounded-md p-2 space-y-1">
+          {/* Cursos */}
+          <div className="space-y-4 pt-4 border-t-2 border-gray-100">
+            <h3 className="text-sm font-bold text-blue-900 flex items-center justify-between">
+              <span>Cursos de la Malla</span>
+              <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                {form.courseIds.length} seleccionado(s)
+              </span>
+            </h3>
+            <div className="max-h-48 overflow-y-auto border-2 border-gray-300 rounded-lg p-3 space-y-2 bg-gray-50">
               {courses.length === 0 ? (
-                <p className="text-sm text-gray-500 p-2">No hay cursos disponibles. Crea cursos primero.</p>
+                <p className="text-sm text-gray-500 text-center py-4">No hay cursos disponibles. Crea cursos primero.</p>
               ) : (
                 courses.map((course) => (
-                  <label key={course.id} className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer">
+                  <label key={course.id} className="flex items-center gap-3 p-2 hover:bg-white rounded-lg cursor-pointer transition-colors">
                     <input
                       type="checkbox"
                       checked={form.courseIds.includes(course.id)}
                       onChange={() => handleCourseToggle(course.id)}
-                      className="rounded text-blue-600 focus:ring-blue-500"
+                      className="w-5 h-5 rounded text-blue-600 focus:ring-2 focus:ring-blue-300 cursor-pointer"
                     />
-                    <span className="text-sm">{course.code} - {course.name}</span>
+                    <span className="text-sm font-medium text-gray-700">{course.code}</span>
+                    <span className="text-sm text-gray-600">- {course.name}</span>
                   </label>
                 ))
               )}
             </div>
-            <p className="text-xs text-gray-500 mt-1">
-              {form.courseIds.length} curso(s) seleccionado(s)
-            </p>
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700">
-            {editing ? 'Actualizar' : 'Crear'} Malla
-          </Button>
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
+              type="button"
+              onClick={() => setShowModal(false)}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all border-2 border-gray-200"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="flex-1 px-6 py-3 bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl"
+            >
+              {editing ? 'Actualizar' : 'Crear'} Malla
+            </button>
+          </div>
         </form>
       </Modal>
     </div>

@@ -244,77 +244,117 @@ export default function Courses() {
           setEditing(null)
         }}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {[
-            { name: 'code', label: 'Código', placeholder: 'Ej: MAT101' },
-            { name: 'name', label: 'Nombre', placeholder: 'Ej: Matemática General', required: true },
-            { name: 'career', label: 'Carrera', placeholder: 'Ej: Ingeniería de Software' },
-          ].map((f) => (
-            <div key={f.name}>
-              <label className="block text-sm font-medium mb-1 text-gray-600">{f.label}</label>
-              <input
-                name={f.name}
-                value={form[f.name]}
-                onChange={handleChange}
-                placeholder={f.placeholder}
-                required={f.required}
-                className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              />
-            </div>
-          ))}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Información básica */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Nombre <span className="text-red-500">*</span>
+              <span className="text-xs text-gray-500 font-normal">(Ej: Matemática General)</span>
+            </label>
+            <input
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              placeholder="Ej: Matemática General"
+              required
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+            />
+          </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-600">Horas crédito</label>
-              <input
-                type="number"
-                name="credit_hours"
-                value={form.credit_hours}
-                onChange={handleChange}
-                min="1"
-                max="10"
-                className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-600">
-                Tamaño preferido
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Código <span className="text-xs text-gray-500 font-normal">(Auto)</span>
               </label>
               <input
-                type="number"
-                name="preferred_section_size"
-                value={form.preferred_section_size}
+                name="code"
+                value={form.code}
                 onChange={handleChange}
-                min="5"
-                max="100"
-                className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+                placeholder="Se genera automáticamente"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Carrera <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
+              </label>
+              <input
+                name="career"
+                value={form.career}
+                onChange={handleChange}
+                placeholder="Ej: Ingeniería de Software"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
               />
             </div>
           </div>
 
+          {/* Configuración académica */}
+          <div className="space-y-4 pt-4 border-t-2 border-gray-100">
+            <h3 className="text-sm font-bold text-blue-900">Configuración Académica</h3>
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  Horas Crédito <span className="text-xs text-gray-500 font-normal">(1-10)</span>
+                </label>
+                <input
+                  type="number"
+                  name="credit_hours"
+                  value={form.credit_hours}
+                  onChange={handleChange}
+                  min="1"
+                  max="10"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  Tamaño de Sección <span className="text-xs text-gray-500 font-normal">(Min: 5)</span>
+                </label>
+                <input
+                  type="number"
+                  name="preferred_section_size"
+                  value={form.preferred_section_size}
+                  onChange={handleChange}
+                  min="5"
+                  max="100"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                />
+              </div>
+            </div>
+          </div>
+
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Tipo de aula requerida
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Tipo de Aula <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
             </label>
             <input
               name="requires_room_type"
               value={form.requires_room_type}
               onChange={handleChange}
               placeholder="Ej: Laboratorio, Aula estándar"
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
             />
           </div>
 
-          <Button
-            type="submit"
-            disabled={saving}
-            className={`w-full bg-blue-600 hover:bg-blue-700 transition ${
-              saving ? 'opacity-70 cursor-wait' : ''
-            }`}
-          >
-            {saving ? 'Guardando...' : editing ? 'Actualizar' : 'Guardar'}
-          </Button>
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
+              type="button"
+              onClick={() => {
+                setShowModal(false)
+                setEditing(null)
+              }}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all border-2 border-gray-200"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 px-6 py-3 bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {saving ? 'Guardando...' : editing ? 'Actualizar Curso' : 'Crear Curso'}
+            </button>
+          </div>
         </form>
       </Modal>
     </div>

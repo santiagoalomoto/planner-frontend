@@ -284,70 +284,103 @@ export default function Rooms() {
         }}
         title={isEditing ? 'Editar Sala' : 'Nueva Sala'}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Código"
-            name="code"
-            value={form.code}
-            onChange={handleChange}
-            placeholder="Ej: A101"
-            required
-          />
-          <Input
-            label="Nombre"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            placeholder="Ej: Laboratorio de Informática"
-            required
-          />
-          <Input
-            label="Capacidad"
-            name="capacity"
-            type="number"
-            min="0"
-            value={form.capacity}
-            onChange={handleChange}
-            placeholder="Ej: 30"
-            required
-          />
-          <Input
-            label="Tipo"
-            name="type"
-            value={form.type}
-            onChange={handleChange}
-            placeholder="Ej: aula, laboratorio, auditorio..."
-          />
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Información básica */}
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">
-              Características (JSON opcional)
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Nombre <span className="text-red-500">*</span>
+              <span className="text-xs text-gray-500 font-normal">(Ej: Laboratorio de Informática)</span>
             </label>
-            <textarea
-              name="features"
-              value={form.features}
+            <input
+              name="name"
+              value={form.name}
               onChange={handleChange}
-              placeholder='Ej: {"computers":20,"projector":true}'
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md h-28"
+              placeholder="Ej: Laboratorio de Informática"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              required
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button
-              color="secondary"
+          <div className="grid grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Código <span className="text-red-500">*</span>
+                <span className="text-xs text-gray-500 font-normal">(Ej: A101)</span>
+              </label>
+              <input
+                name="code"
+                value={form.code}
+                onChange={handleChange}
+                placeholder="Ej: A101"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Capacidad <span className="text-red-500">*</span>
+                <span className="text-xs text-gray-500 font-normal">(Personas)</span>
+              </label>
+              <input
+                type="number"
+                name="capacity"
+                min="1"
+                value={form.capacity}
+                onChange={handleChange}
+                placeholder="Ej: 30"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                required
+              />
+            </div>
+          </div>
+
+          {/* Configuración adicional */}
+          <div className="space-y-4 pt-4 border-t-2 border-gray-100">
+            <h3 className="text-sm font-bold text-blue-900">Configuración Adicional</h3>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Tipo de Sala <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
+              </label>
+              <input
+                name="type"
+                value={form.type}
+                onChange={handleChange}
+                placeholder="Ej: Laboratorio, Aula, Auditorio"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Características <span className="text-xs text-gray-500 font-normal">(JSON opcional)</span>
+              </label>
+              <textarea
+                name="features"
+                value={form.features}
+                onChange={handleChange}
+                placeholder='Ej: {"computers":20,"projector":true}'
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors h-24 font-mono text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
               type="button"
               onClick={() => {
                 setModalOpen(false)
                 resetForm()
               }}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all border-2 border-gray-200"
             >
               Cancelar
-            </Button>
-            <Button
+            </button>
+            <button
               type="submit"
-              className="bg-blue-600 hover:bg-blue-700 transition"
+              className="flex-1 px-6 py-3 bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl"
             >
-              {isEditing ? 'Actualizar' : 'Guardar'}
-            </Button>
+              {isEditing ? 'Actualizar Sala' : 'Crear Sala'}
+            </button>
           </div>
         </form>
       </Modal>

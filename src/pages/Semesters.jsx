@@ -250,32 +250,55 @@ export default function Semesters() {
           setEditing(null)
         }}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">Nombre</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Nombre del Semestre <span className="text-red-500">*</span>
+              <span className="text-xs text-gray-500 font-normal">(Ej: Primer Semestre)</span>
+            </label>
             <input
               name="name"
               value={form.name}
               onChange={handleChange}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              placeholder="Ej: Primer Semestre"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              placeholder="Primer Semestre"
               required
             />
           </div>
+
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">Año</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Año <span className="text-red-500">*</span>
+              <span className="text-xs text-gray-500 font-normal">(Ej: 2025)</span>
+            </label>
             <input
               name="year"
               value={form.year}
               onChange={handleChange}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              placeholder="Ej: 2025"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              placeholder="2025"
               required
             />
           </div>
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 transition">
-            {editing ? 'Actualizar' : 'Guardar'}
-          </Button>
+
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
+              type="button"
+              onClick={() => {
+                setShowModal(false)
+                setEditing(null)
+              }}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all border-2 border-gray-200"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="flex-1 px-6 py-3 bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl"
+            >
+              {editing ? 'Actualizar Semestre' : 'Crear Semestre'}
+            </button>
+          </div>
         </form>
       </Modal>
     </div>
