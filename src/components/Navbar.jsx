@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useState, useEffect } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { 
   LogOut, 
@@ -20,6 +20,28 @@ export default function Navbar() {
   const { logout } = useContext(AuthContext)
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return window.matchMedia('(min-width: 1024px)').matches
+  })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    const mediaQuery = window.matchMedia('(min-width: 1024px)')
+    const handleChange = (event) => {
+      setIsDesktop(event.matches)
+      if (event.matches) {
+        setOpen(false)
+      }
+    }
+
+    // sync on mount in case viewport changed between renders
+    handleChange(mediaQuery)
+    mediaQuery.addEventListener('change', handleChange)
+
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [])
 
   const linkClass = ({ isActive }) =>
     `group relative flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300 ${
@@ -102,7 +124,7 @@ export default function Navbar() {
 
       {/* 🔹 Sidebar (desktop + móvil animado) */}
       <AnimatePresence>
-        {(open || window.innerWidth >= 1024) && (
+        {(open || isDesktop) && (
           <motion.aside
             key="sidebar"
             initial={{ x: -280 }}
