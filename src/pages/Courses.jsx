@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import { BookOpen, Plus, Edit2, Trash2 } from 'lucide-react'
 import api from '../api/axios'
 import Button from '../components/Button'
 import Table from '../components/Table'
@@ -6,7 +8,6 @@ import Modal from '../components/Modal'
 import SectionTitle from '../components/SectionTitle'
 import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
-import { motion } from 'framer-motion'
 
 export default function Courses() {
   const [courses, setCourses] = useState([])
@@ -134,80 +135,104 @@ export default function Courses() {
   }
 
   const renderActions = (course) => (
-    <div className="flex gap-2 justify-center">
+    <div className="flex gap-2">
       <button
         onClick={() => handleEdit(course)}
-        className="text-blue-600 hover:text-blue-800 transition"
+        className="group relative p-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
         title="Editar curso"
       >
-        ✏️
+        <Edit2 size={16} />
+        <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+          Editar
+        </span>
       </button>
       <button
         onClick={() => handleDelete(course)}
-        className="text-red-600 hover:text-red-800 transition"
+        className="group relative p-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
         title="Eliminar curso"
       >
-        🗑
+        <Trash2 size={16} />
+        <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+          Eliminar
+        </span>
       </button>
     </div>
   )
 
   return (
-    <div className="p-6">
+    <div className="space-y-6">
       <ToastContainer position="top-right" autoClose={2500} />
 
+      {/* 🔹 Header con estadísticas */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="flex justify-between items-center mb-6"
+        className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-6 border border-blue-200"
       >
-        <SectionTitle title="📘 Gestión de Cursos" />
-        <Button
-          onClick={() => {
-            setShowModal(true)
-            setEditing(null)
-            resetForm()
-          }}
-          className="bg-blue-600 hover:bg-blue-700"
-        >
-          + Nuevo Curso
-        </Button>
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-3 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg shadow-md">
+              <BookOpen size={24} className="text-white" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Gestión de Cursos</h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Total: <span className="font-semibold text-blue-700">{courses.length}</span> cursos registrados
+              </p>
+            </div>
+          </div>
+          <Button
+            onClick={() => {
+              setShowModal(true)
+              setEditing(null)
+              resetForm()
+            }}
+            variant="primary"
+            icon={Plus}
+          >
+            Nuevo Curso
+          </Button>
+        </div>
       </motion.div>
 
       {/* 📋 Tabla de cursos */}
       {loading ? (
-        <p className="text-gray-500 italic text-center py-10">Cargando cursos...</p>
+        <div className="text-center py-12">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
+          <p className="text-gray-500 mt-4">Cargando cursos...</p>
+        </div>
       ) : courses.length === 0 ? (
-        <p className="text-gray-500 italic text-center py-10">No hay cursos registrados.</p>
-      ) : (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="bg-white shadow-md rounded-xl overflow-hidden"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center py-16 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl border-2 border-dashed border-blue-200"
         >
-          <Table
-            headers={[
-              'Código',
-              'Nombre',
-              'Carrera',
-              'Créditos',
-              'Sección Pref.',
-              'Tipo de Aula',
-              'Acciones',
-            ]}
-            data={courses.map((c) => [
-              c.code || '—',
-              c.name,
-              c.career || '—',
-              c.credit_hours || '—',
-              c.preferred_section_size || '—',
-              c.requires_room_type || '—',
-              renderActions(c),
-            ])}
-          />
+          <BookOpen size={64} className="mx-auto text-blue-300 mb-4" />
+          <h3 className="text-lg font-semibold text-gray-700 mb-2">No hay cursos registrados</h3>
+          <p className="text-gray-500 text-sm">Comience creando su primer curso</p>
         </motion.div>
+      ) : (
+        <Table
+          title="Cursos"
+          headers={[
+            'Código',
+            'Nombre',
+            'Carrera',
+            'Créditos',
+            'Sección Pref.',
+            'Tipo de Aula',
+            'Acciones',
+          ]}
+          data={courses.map((c) => [
+            c.code || '—',
+            c.name,
+            c.career || '—',
+            c.credit_hours || '—',
+            c.preferred_section_size || '—',
+            c.requires_room_type || '—',
+            renderActions(c),
+          ])}
+        />
       )}
 
       {/* 🪟 Modal Crear/Editar */}
@@ -219,77 +244,117 @@ export default function Courses() {
           setEditing(null)
         }}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {[
-            { name: 'code', label: 'Código', placeholder: 'Ej: MAT101' },
-            { name: 'name', label: 'Nombre', placeholder: 'Ej: Matemática General', required: true },
-            { name: 'career', label: 'Carrera', placeholder: 'Ej: Ingeniería de Software' },
-          ].map((f) => (
-            <div key={f.name}>
-              <label className="block text-sm font-medium mb-1 text-gray-600">{f.label}</label>
-              <input
-                name={f.name}
-                value={form[f.name]}
-                onChange={handleChange}
-                placeholder={f.placeholder}
-                required={f.required}
-                className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              />
-            </div>
-          ))}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Información básica */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Nombre <span className="text-red-500">*</span>
+              <span className="text-xs text-gray-500 font-normal">(Ej: Matemática General)</span>
+            </label>
+            <input
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              placeholder="Ej: Matemática General"
+              required
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+            />
+          </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-600">Horas crédito</label>
-              <input
-                type="number"
-                name="credit_hours"
-                value={form.credit_hours}
-                onChange={handleChange}
-                min="1"
-                max="10"
-                className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-600">
-                Tamaño preferido
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Código <span className="text-xs text-gray-500 font-normal">(Auto)</span>
               </label>
               <input
-                type="number"
-                name="preferred_section_size"
-                value={form.preferred_section_size}
+                name="code"
+                value={form.code}
                 onChange={handleChange}
-                min="5"
-                max="100"
-                className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+                placeholder="Se genera automáticamente"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Carrera <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
+              </label>
+              <input
+                name="career"
+                value={form.career}
+                onChange={handleChange}
+                placeholder="Ej: Ingeniería de Software"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
               />
             </div>
           </div>
 
+          {/* Configuración académica */}
+          <div className="space-y-4 pt-4 border-t-2 border-gray-100">
+            <h3 className="text-sm font-bold text-blue-900">Configuración Académica</h3>
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  Horas Crédito <span className="text-xs text-gray-500 font-normal">(1-10)</span>
+                </label>
+                <input
+                  type="number"
+                  name="credit_hours"
+                  value={form.credit_hours}
+                  onChange={handleChange}
+                  min="1"
+                  max="10"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  Tamaño de Sección <span className="text-xs text-gray-500 font-normal">(Min: 5)</span>
+                </label>
+                <input
+                  type="number"
+                  name="preferred_section_size"
+                  value={form.preferred_section_size}
+                  onChange={handleChange}
+                  min="5"
+                  max="100"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                />
+              </div>
+            </div>
+          </div>
+
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Tipo de aula requerida
+            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Tipo de Aula <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
             </label>
             <input
               name="requires_room_type"
               value={form.requires_room_type}
               onChange={handleChange}
               placeholder="Ej: Laboratorio, Aula estándar"
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
             />
           </div>
 
-          <Button
-            type="submit"
-            disabled={saving}
-            className={`w-full bg-blue-600 hover:bg-blue-700 transition ${
-              saving ? 'opacity-70 cursor-wait' : ''
-            }`}
-          >
-            {saving ? 'Guardando...' : editing ? 'Actualizar' : 'Guardar'}
-          </Button>
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
+              type="button"
+              onClick={() => {
+                setShowModal(false)
+                setEditing(null)
+              }}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all border-2 border-gray-200"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 px-6 py-3 bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {saving ? 'Guardando...' : editing ? 'Actualizar Curso' : 'Crear Curso'}
+            </button>
+          </div>
         </form>
       </Modal>
     </div>

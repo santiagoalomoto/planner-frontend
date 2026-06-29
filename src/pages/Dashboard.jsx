@@ -1,16 +1,19 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import api from "../api/axios";
+import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import api from '../api/axios'
+import { StatCard } from '../components/Card'
+import LoadingSpinner from '../components/LoadingSpinner'
 import {
-  CalendarDays,
-  GraduationCap,
   Users,
   BookOpen,
+  GraduationCap,
   Layers,
+  CalendarDays,
   Clock,
-  Settings,
-} from "lucide-react";
+  TrendingUp,
+  AlertCircle
+} from 'lucide-react'
 
 export default function Dashboard() {
   const [stats, setStats] = useState({
@@ -18,192 +21,218 @@ export default function Dashboard() {
     teachers: 0,
     courses: 0,
     sections: 0,
-  });
+    curriculums: 0
+  })
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true)
 
   // 🔹 Cargar métricas desde el backend
   const fetchStats = async () => {
     try {
-      const [studentsRes, teachersRes, coursesRes, sectionsRes] = await Promise.all([
-        api.get("/students"),
-        api.get("/teachers"),
-        api.get("/courses"),
-        api.get("/sections"),
-      ]);
+      const [studentsRes, teachersRes, coursesRes, sectionsRes, curriculumsRes] = await Promise.all([
+        api.get('/students'),
+        api.get('/teachers'),
+        api.get('/courses'),
+        api.get('/sections'),
+        api.get('/curriculums')
+      ])
 
       setStats({
         students: studentsRes.data.length || 0,
         teachers: teachersRes.data.length || 0,
         courses: coursesRes.data.length || 0,
         sections: sectionsRes.data.length || 0,
-      });
+        curriculums: curriculumsRes.data.length || 0
+      })
     } catch (error) {
-      console.error("❌ Error cargando métricas:", error);
+      console.error('❌ Error cargando métricas:', error)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   useEffect(() => {
-    fetchStats();
-  }, []);
+    fetchStats()
+  }, [])
 
-  const cards = [
+  if (loading) {
+    return <LoadingSpinner size="xl" fullScreen />
+  }
+
+  const quickLinks = [
     {
-      title: "📅 Semestres",
-      icon: <CalendarDays className="text-blue-600 w-8 h-8" />,
-      description: "Gestiona los semestres académicos y sus periodos.",
-      to: "/dashboard/semesters",
-      color: "from-blue-100 to-blue-50",
+      title: 'Catálogos',
+      description: 'Cursos, Mallas, Aulas',
+      to: '/dashboard/catalogs',
+      icon: BookOpen,
+      color: 'slate',
+      bgColor: 'bg-slate-100',
+      textColor: 'text-slate-700',
+      hoverColor: 'hover:bg-slate-700'
     },
     {
-      title: "🎓 Estudiantes",
-      icon: <GraduationCap className="text-green-600 w-8 h-8" />,
-      description: "Administra los estudiantes registrados en el sistema.",
-      to: "/dashboard/students",
-      color: "from-green-100 to-green-50",
+      title: 'Personas',
+      description: 'Profesores y Estudiantes',
+      to: '/dashboard/people',
+      icon: Users,
+      color: 'blue',
+      bgColor: 'bg-blue-100',
+      textColor: 'text-blue-700',
+      hoverColor: 'hover:bg-blue-700'
     },
     {
-      title: "👩‍🏫 Docentes",
-      icon: <Users className="text-purple-600 w-8 h-8" />,
-      description: "Gestiona los datos y asignaciones de los docentes.",
-      to: "/dashboard/teachers",
-      color: "from-purple-100 to-purple-50",
+      title: 'Planificación',
+      description: 'Semestres, Ofertas, Secciones',
+      to: '/dashboard/planning',
+      icon: CalendarDays,
+      color: 'indigo',
+      bgColor: 'bg-indigo-100',
+      textColor: 'text-indigo-700',
+      hoverColor: 'hover:bg-indigo-700'
     },
     {
-      title: "📘 Cursos",
-      icon: <BookOpen className="text-orange-600 w-8 h-8" />,
-      description: "Crea y administra los cursos académicos disponibles.",
-      to: "/dashboard/courses",
-      color: "from-orange-100 to-orange-50",
-    },
-    {
-      title: "🧩 Secciones",
-      icon: <Layers className="text-pink-600 w-8 h-8" />,
-      description: "Organiza las secciones y horarios de los cursos.",
-      to: "/dashboard/sections",
-      color: "from-pink-100 to-pink-50",
-    },
-    {
-      title: "🕒 Horarios",
-      icon: <Clock className="text-cyan-600 w-8 h-8" />,
-      description: "Consulta y organiza los horarios de clases y aulas.",
-      to: "/dashboard/schedules",
-      color: "from-cyan-100 to-cyan-50",
-    },
-    {
-      title: "⚙️ Configuración",
-      icon: <Settings className="text-gray-700 w-8 h-8" />,
-      description: "Ajusta los parámetros generales del sistema.",
-      to: "/dashboard/settings",
-      color: "from-gray-100 to-gray-50",
-    },
-  ];
+      title: 'Inscripciones',
+      description: 'Matrículas y Asignaciones',
+      to: '/dashboard/enrollments',
+      icon: GraduationCap,
+      color: 'teal',
+      bgColor: 'bg-teal-100',
+      textColor: 'text-teal-700',
+      hoverColor: 'hover:bg-teal-700'
+    }
+  ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-950 text-gray-800 dark:text-gray-100">
-      <main className="max-w-7xl mx-auto px-6 py-10">
-        {/* Título */}
-        <motion.h1
-          className="text-4xl font-bold mb-2 text-blue-700 dark:text-blue-400"
-          initial={{ opacity: 0, y: -15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          📊 Panel Principal
-        </motion.h1>
-        <p className="text-gray-600 dark:text-gray-400 mb-8">
-          Bienvenido al sistema de planificación académica. Desde aquí puedes
-          acceder a las distintas áreas de gestión y monitorear datos en tiempo real.
-        </p>
-
-        {/* 🔹 Sección de métricas */}
-        <motion.div
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-12"
-          initial="hidden"
-          animate="visible"
-          variants={{
-            hidden: {},
-            visible: {
-              transition: { staggerChildren: 0.1 },
-            },
-          }}
-        >
-          {[
-            { label: "Estudiantes", value: stats.students, color: "bg-green-100 text-green-800" },
-            { label: "Docentes", value: stats.teachers, color: "bg-purple-100 text-purple-800" },
-            { label: "Cursos", value: stats.courses, color: "bg-orange-100 text-orange-800" },
-            { label: "Secciones", value: stats.sections, color: "bg-pink-100 text-pink-800" },
-          ].map((item, i) => (
-            <motion.div
-              key={i}
-              variants={{
-                hidden: { opacity: 0, y: 15 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              className={`p-5 rounded-2xl shadow-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex flex-col items-center`}
+    <div className="space-y-8">
+      {/* Header profesional con toque de color */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative overflow-hidden bg-gradient-to-br from-slate-700 via-blue-800 to-blue-900 rounded-xl p-8 text-white shadow-lg"
+      >
+        {/* Sutil patrón de fondo */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0 bg-gradient-to-tr from-blue-400/20 to-cyan-400/20"></div>
+        </div>
+        
+        <div className="relative">
+          <div className="flex items-center gap-3 mb-3">
+            <motion.div 
+              className="p-2 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20"
+              whileHover={{ scale: 1.05, rotate: 5 }}
+              transition={{ type: "spring", stiffness: 300 }}
             >
-              <p className={`text-sm font-medium ${item.color.split(" ")[1]} mb-1`}>
-                {item.label}
-              </p>
-              {loading ? (
-                <div className="h-6 w-10 bg-gray-300 dark:bg-gray-700 rounded animate-pulse" />
-              ) : (
-                <motion.span
-                  className={`text-3xl font-bold ${item.color.split(" ")[1]}`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.4 + i * 0.1 }}
-                >
-                  {item.value}
-                </motion.span>
-              )}
+              <GraduationCap size={32} className="text-white" />
             </motion.div>
-          ))}
-        </motion.div>
+            <div>
+              <h1 className="text-3xl font-bold">
+                Sistema de Planificación Académica
+              </h1>
+            </div>
+          </div>
+          <p className="text-slate-200 text-base">
+            Gestión integral de cursos, horarios y recursos institucionales
+          </p>
+        </div>
+      </motion.div>
 
-        {/* 🔹 Enlaces principales */}
-        <motion.div
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          initial="hidden"
-          animate="visible"
-          variants={{
-            hidden: {},
-            visible: {
-              transition: { staggerChildren: 0.1 },
-            },
-          }}
-        >
-          {cards.map((card, i) => (
+      {/* Estadísticas principales */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+        <StatCard
+          icon={GraduationCap}
+          label="Estudiantes"
+          value={stats.students}
+          color="blue"
+        />
+        <StatCard
+          icon={Users}
+          label="Profesores"
+          value={stats.teachers}
+          color="slate"
+        />
+        <StatCard
+          icon={BookOpen}
+          label="Cursos"
+          value={stats.courses}
+          color="indigo"
+        />
+        <StatCard
+          icon={Layers}
+          label="Secciones"
+          value={stats.sections}
+          color="teal"
+        />
+        <StatCard
+          icon={TrendingUp}
+          label="Mallas"
+          value={stats.curriculums}
+          color="cyan"
+        />
+      </div>
+
+      {/* Accesos rápidos */}
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">Accesos Rápidos</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {quickLinks.map((link, index) => (
             <motion.div
-              key={i}
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.2 }}
+              key={index}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              whileHover={{ y: -6, scale: 1.02 }}
+              className="group"
             >
-              <Link
-                to={card.to}
-                className={`block bg-gradient-to-b ${card.color} dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-md hover:shadow-lg transition-all duration-300`}
-              >
-                <div className="flex items-center gap-4 mb-3">
-                  {card.icon}
-                  <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">
-                    {card.title}
-                  </h2>
+              <Link to={link.to}>
+                <div className="card p-6 h-full bg-white border border-gray-200 hover:border-blue-400 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+                  {/* Sutil gradiente de fondo en hover */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-50/0 to-cyan-50/0 group-hover:from-blue-50 group-hover:to-cyan-50 transition-all duration-300"></div>
+                  
+                  <div className="relative">
+                    <div className={`inline-flex p-3 rounded-lg ${link.bgColor} mb-4 group-hover:${link.hoverColor} group-hover:scale-110 transition-all duration-300 shadow-sm group-hover:shadow-md`}>
+                      <link.icon size={28} className={`${link.textColor} group-hover:text-white transition-colors`} />
+                    </div>
+                    <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-blue-700 transition-colors">
+                      {link.title}
+                    </h3>
+                    <p className="text-gray-600 text-sm">
+                      {link.description}
+                    </p>
+                  </div>
                 </div>
-                <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-                  {card.description}
-                </p>
               </Link>
             </motion.div>
           ))}
-        </motion.div>
-      </main>
+        </div>
+      </div>
+
+      {/* Tips y consejos */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5 }}
+        className="relative overflow-hidden bg-gradient-to-br from-blue-50 to-cyan-50/50 rounded-lg p-6 border border-blue-200 shadow-sm"
+      >
+        <div className="flex items-start gap-4">
+          <motion.div 
+            className="p-3 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg shadow-md"
+            whileHover={{ scale: 1.05 }}
+            transition={{ type: "spring", stiffness: 300 }}
+          >
+            <Clock className="text-white" size={24} />
+          </motion.div>
+          <div className="flex-1">
+            <h3 className="font-bold text-gray-900 mb-3 text-lg">Flujo de Trabajo Recomendado</h3>
+            <ol className="text-sm text-gray-700 space-y-2 list-decimal list-inside">
+              <li className="pl-2"><strong>Catálogos:</strong> Registre cursos, mallas curriculares y aulas disponibles</li>
+              <li className="pl-2"><strong>Personas:</strong> Ingrese los datos de profesores y estudiantes</li>
+              <li className="pl-2"><strong>Planificación:</strong> Configure semestres académicos y cree ofertas de cursos</li>
+              <li className="pl-2"><strong>Asignaciones:</strong> Asigne docentes, aulas y horarios a las secciones</li>
+              <li className="pl-2"><strong>Inscripciones:</strong> Gestione la matrícula de estudiantes en los cursos</li>
+            </ol>
+          </div>
+        </div>
+      </motion.div>
     </div>
-  );
+  )
 }

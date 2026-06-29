@@ -72,11 +72,23 @@ export default function Sections() {
 
     try {
       setLoading(true)
+      
+      // Preparar datos - convertir a string los IDs
+      const payload = {
+        offeringId: String(form.offeringId),
+        code: form.code,
+        capacity: Number(form.capacity),
+        assignedRoomId: form.assignedRoomId ? String(form.assignedRoomId) : undefined,
+        assignedTimeslotId: form.assignedTimeslotId ? String(form.assignedTimeslotId) : undefined,
+      }
+      
+      console.log('📤 Enviando sección:', payload)
+      
       if (editing) {
-        await updateSection(editing.id, form)
+        await updateSection(editing.id, payload)
         alert('✏️ Sección actualizada correctamente.')
       } else {
-        await createSection(form)
+        await createSection(payload)
         alert('✅ Sección creada exitosamente.')
       }
 
@@ -92,7 +104,8 @@ export default function Sections() {
       loadData()
     } catch (err) {
       console.error('Error al guardar sección:', err)
-      alert('❌ No se pudo guardar la sección.')
+      const errorMsg = err.response?.data?.message || err.message || 'Error desconocido'
+      alert('❌ No se pudo guardar la sección: ' + errorMsg)
     } finally {
       setLoading(false)
     }
@@ -224,118 +237,139 @@ export default function Sections() {
           setEditing(null)
         }}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Curso */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Curso / Oferta
-            </label>
-            <select
-              value={form.offeringId}
-              onChange={(e) => setForm({ ...form, offeringId: e.target.value })}
-              required
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-            >
-              <option value="">Seleccione un curso</option>
-              {offerings.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.course?.name} ({o.semester?.name || 'Sin semestre'})
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Información Básica */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-blue-900">Información Básica</h3>
+            
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Curso / Oferta <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={form.offeringId}
+                onChange={(e) => setForm({ ...form, offeringId: e.target.value })}
+                required
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              >
+                <option value="">-- Selecciona un curso --</option>
+                {offerings.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.course?.name} ({o.semester?.name || 'Sin semestre'})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  Código <span className="text-red-500">*</span>
+                  <span className="text-xs text-gray-500 font-normal">(A1, B2, etc.)</span>
+                </label>
+                <input
+                  type="text"
+                  value={form.code}
+                  onChange={(e) => setForm({ ...form, code: e.target.value })}
+                  required
+                  placeholder="Ej: A1"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  Capacidad <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  value={form.capacity}
+                  onChange={(e) =>
+                    setForm({ ...form, capacity: parseInt(e.target.value) })
+                  }
+                  min={1}
+                  required
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Asignación de Recursos */}
+          <div className="space-y-4 pt-4 border-t-2 border-gray-100">
+            <h3 className="text-sm font-bold text-blue-900">Asignación de Recursos</h3>
+            
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Aula <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
+              </label>
+              <select
+                value={form.assignedRoomId}
+                onChange={(e) =>
+                  setForm({ ...form, assignedRoomId: e.target.value })
+                }
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              >
+                <option value="">
+                  {rooms.length ? '-- Sin asignar --' : 'No hay aulas registradas'}
                 </option>
-              ))}
-            </select>
-          </div>
+                {rooms.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name} (Capacidad: {r.capacity})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          {/* Código */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Código de la sección
-            </label>
-            <input
-              type="text"
-              value={form.code}
-              onChange={(e) => setForm({ ...form, code: e.target.value })}
-              required
-              placeholder="Ej: A1, B2, etc."
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-            />
-          </div>
-
-          {/* Capacidad */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Capacidad
-            </label>
-            <input
-              type="number"
-              value={form.capacity}
-              onChange={(e) =>
-                setForm({ ...form, capacity: parseInt(e.target.value) })
-              }
-              min={1}
-              required
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-            />
-          </div>
-
-          {/* Aula */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Aula
-            </label>
-            <select
-              value={form.assignedRoomId}
-              onChange={(e) =>
-                setForm({ ...form, assignedRoomId: e.target.value })
-              }
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-            >
-              <option value="">
-                {rooms.length ? 'Seleccione un aula' : 'No hay aulas registradas'}
-              </option>
-              {rooms.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name} (Capacidad: {r.capacity})
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                Horario <span className="text-xs text-gray-500 font-normal">(Opcional)</span>
+              </label>
+              <select
+                value={form.assignedTimeslotId}
+                onChange={(e) =>
+                  setForm({ ...form, assignedTimeslotId: e.target.value })
+                }
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors"
+              >
+                <option value="">
+                  {timeslots.length
+                    ? '-- Sin asignar --'
+                    : 'No hay horarios disponibles'}
                 </option>
-              ))}
-            </select>
+                {timeslots.map((ts) => (
+                  <option key={ts.id} value={ts.id}>
+                    {(ts.startTime || ts.start_time) +
+                      ' - ' +
+                      (ts.endTime || ts.end_time)}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          {/* Horario */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Horario
-            </label>
-            <select
-              value={form.assignedTimeslotId}
-              onChange={(e) =>
-                setForm({ ...form, assignedTimeslotId: e.target.value })
-              }
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
+              type="button"
+              onClick={() => {
+                setShowModal(false)
+                setEditing(null)
+              }}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all border-2 border-gray-200"
             >
-              <option value="">
-                {timeslots.length
-                  ? 'Seleccione un horario'
-                  : 'No hay horarios disponibles'}
-              </option>
-              {timeslots.map((ts) => (
-                <option key={ts.id} value={ts.id}>
-                  {(ts.startTime || ts.start_time) +
-                    ' - ' +
-                    (ts.endTime || ts.end_time)}
-                </option>
-              ))}
-            </select>
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className={`flex-1 px-6 py-3 rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl ${
+                editing 
+                  ? 'bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white' 
+                  : 'bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900 text-white'
+              }`}
+            >
+              {editing ? 'Actualizar Sección' : 'Crear Sección'}
+            </button>
           </div>
-
-          {/* Botón */}
-          <Button
-            type="submit"
-            className={`w-full ${
-              editing ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-blue-600 hover:bg-blue-700'
-            } transition`}
-          >
-            {editing ? 'Actualizar Sección' : 'Guardar'}
-          </Button>
         </form>
       </Modal>
     </div>

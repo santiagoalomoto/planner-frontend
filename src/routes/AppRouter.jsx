@@ -10,23 +10,14 @@ import NotFound from '../pages/NotFound';
 // 🛡️ Protección de rutas
 import ProtectedRoute from './ProtectedRoute';
 
-// 📘 Nuevas vistas
-import Semesters from '../pages/Semesters';
-import Courses from '../pages/Courses';
-import Teachers from '../pages/Teachers';
-import Students from '../pages/Students';
-import Schedules from '../pages/Schedules';
-import Reports from '../pages/Reports';
-import Rooms from '../pages/Rooms';
-import Sections from '../pages/Sections';
-import StudentSections from '../pages/StudentSections';
-import Offerings from '../pages/Offerings';
-import Users from '../pages/Users';
-import Timeslots from '../pages/Timeslots';
+// 📘 Nuevas vistas consolidadas
+import Planning from '../pages/Planning';
+import People from '../pages/People';
+import Catalogs from '../pages/Catalogs';
 import Enrollments from '../pages/Enrollments';
-import AuditLogs from '../pages/AuditLogs';
-import Conflicts from '../pages/conflicts';
-import Settings from '../pages/Settings'; // ✅ Corregido (asegúrate de tener src/pages/Settings.jsx)
+import System from '../pages/System';
+import Settings from '../pages/Settings';
+import Users from '../pages/Users';
 
 // 🧱 Layout del panel
 import DashboardLayout from '../layouts/DashboardLayout';
@@ -53,85 +44,61 @@ export default function AppRouter() {
         }
       />
 
-      {/* 🔹 Semestres */}
+      {/* 🔹 Planificación de Semestre */}
       <Route
-        path="/dashboard/semesters"
-        element={
-          <ProtectedRoute roles={['admin']}>
-            <DashboardLayout>
-              <Semesters />
-            </DashboardLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* 🔹 Cursos */}
-      <Route
-        path="/dashboard/courses"
+        path="/dashboard/planning"
         element={
           <ProtectedRoute roles={['admin', 'coordinator']}>
             <DashboardLayout>
-              <Courses />
+              <Planning />
             </DashboardLayout>
           </ProtectedRoute>
         }
       />
 
-      {/* 🔹 Profesores */}
+      {/* 🔹 Personas (Profesores y Estudiantes) */}
       <Route
-        path="/dashboard/teachers"
+        path="/dashboard/people"
         element={
           <ProtectedRoute roles={['admin', 'coordinator']}>
             <DashboardLayout>
-              <Teachers />
+              <People />
             </DashboardLayout>
           </ProtectedRoute>
         }
       />
 
-      {/* 🔹 Estudiantes */}
+      {/* 🔹 Catálogos (Cursos, Aulas, Horarios) */}
       <Route
-        path="/dashboard/students"
+        path="/dashboard/catalogs"
         element={
           <ProtectedRoute roles={['admin', 'coordinator']}>
             <DashboardLayout>
-              <Students />
+              <Catalogs />
             </DashboardLayout>
           </ProtectedRoute>
         }
       />
 
-      {/* 🔹 Secciones */}
+      {/* 🔹 Inscripciones */}
       <Route
-        path="/dashboard/sections"
+        path="/dashboard/enrollments"
         element={
           <ProtectedRoute roles={['admin', 'coordinator']}>
             <DashboardLayout>
-              <Sections />
+              <Enrollments />
             </DashboardLayout>
           </ProtectedRoute>
         }
       />
 
-      {/* 🔹 Secciones del estudiante */}
+      {/* 🔹 Control del Sistema */}
       <Route
-        path="/dashboard/student-sections"
-        element={
-          <ProtectedRoute roles={['admin', 'coordinator', 'student']}>
-            <DashboardLayout>
-              <StudentSections />
-            </DashboardLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* 🔹 Ofertas */}
-      <Route
-        path="/dashboard/offerings"
+        path="/dashboard/system"
         element={
           <ProtectedRoute roles={['admin', 'coordinator']}>
             <DashboardLayout>
-              <Offerings />
+              <System />
             </DashboardLayout>
           </ProtectedRoute>
         }
@@ -149,78 +116,6 @@ export default function AppRouter() {
         }
       />
 
-      {/* 🔹 Horarios */}
-      <Route
-        path="/dashboard/schedules"
-        element={
-          <ProtectedRoute roles={['admin', 'coordinator']}>
-            <DashboardLayout>
-              <Schedules />
-            </DashboardLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* 🔹 Salones */}
-      <Route
-        path="/dashboard/rooms"
-        element={
-          <ProtectedRoute roles={['admin', 'coordinator']}>
-            <DashboardLayout>
-              <Rooms />
-            </DashboardLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* 🔹 Bloques de tiempo */}
-      <Route
-        path="/dashboard/timeslots"
-        element={
-          <ProtectedRoute roles={['admin', 'coordinator']}>
-            <DashboardLayout>
-              <Timeslots />
-            </DashboardLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* 🔹 Matrículas */}
-      <Route
-        path="/dashboard/enrollments"
-        element={
-          <ProtectedRoute roles={['admin', 'coordinator']}>
-            <DashboardLayout>
-              <Enrollments />
-            </DashboardLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* 🔹 Reportes */}
-      <Route
-        path="/dashboard/reports"
-        element={
-          <ProtectedRoute roles={['admin', 'coordinator']}>
-            <DashboardLayout>
-              <Reports />
-            </DashboardLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* 🔹 Conflictos */}
-      <Route
-        path="/dashboard/conflicts"
-        element={
-          <ProtectedRoute roles={['admin', 'coordinator']}>
-            <DashboardLayout>
-              <Conflicts />
-            </DashboardLayout>
-          </ProtectedRoute>
-        }
-      />
-
       {/* 🔹 Configuración */}
       <Route
         path="/dashboard/settings"
@@ -228,18 +123,6 @@ export default function AppRouter() {
           <ProtectedRoute roles={['admin']}>
             <DashboardLayout>
               <Settings />
-            </DashboardLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* 🔹 Auditoría */}
-      <Route
-        path="/dashboard/audit-logs"
-        element={
-          <ProtectedRoute roles={['admin']}>
-            <DashboardLayout>
-              <AuditLogs />
             </DashboardLayout>
           </ProtectedRoute>
         }

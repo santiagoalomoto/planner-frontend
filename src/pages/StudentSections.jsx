@@ -9,6 +9,7 @@ import Button from '../components/Button'
 import Table from '../components/Table'
 import Modal from '../components/Modal'
 import SectionTitle from '../components/SectionTitle'
+import { GraduationCap, Edit2, Trash2 } from 'lucide-react'
 
 export default function StudentSections() {
   const [relations, setRelations] = useState([])
@@ -123,22 +124,22 @@ export default function StudentSections() {
     }
   }
 
-  // 🔹 Renderizar acciones
+  // 🔹 Renderizar acciones (botones estilizados)
   const renderActions = (relation) => (
     <div className="flex gap-2 justify-center">
       <button
         onClick={() => handleEdit(relation)}
-        className="text-blue-600 hover:text-blue-800 transition"
+        className="p-2 rounded-lg bg-white shadow-sm hover:shadow-md border border-blue-100 text-blue-600"
         title="Editar asignación"
       >
-        ✏️
+        <Edit2 size={16} />
       </button>
       <button
         onClick={() => handleDelete(relation.id)}
-        className="text-red-600 hover:text-red-800 transition"
+        className="p-2 rounded-lg bg-white shadow-sm hover:shadow-md border border-red-100 text-red-600"
         title="Eliminar asignación"
       >
-        🗑
+        <Trash2 size={16} />
       </button>
     </div>
   )
@@ -152,27 +153,28 @@ export default function StudentSections() {
 
   return (
     <div className="p-6 animate-fadeIn">
-      <div className="flex justify-between items-center mb-6">
-        <SectionTitle title="🎓 Asignaciones de Estudiantes" />
+      {/* Encabezado tipo sección (alineado con Gestión de Docentes) */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <input
-            type="text"
-            placeholder="Buscar estudiante o sección..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring focus:ring-blue-100 focus:border-blue-500"
-          />
-          <Button
-            onClick={() => {
-              setShowModal(true)
-              setEditing(null)
-              setForm({ studentId: '', sectionId: '' })
-            }}
-            className="bg-blue-600 hover:bg-blue-700"
-          >
-            + Nueva Asignación
-          </Button>
+          <div className="p-3 bg-blue-600/10 rounded-xl">
+            <GraduationCap size={32} className="text-blue-700" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-blue-900">Asignaciones de Estudiantes</h1>
+            <p className="text-blue-700 text-sm mt-1">Gestiona la asignación de estudiantes a secciones</p>
+          </div>
         </div>
+        <Button
+          onClick={() => {
+            setShowModal(true)
+            setEditing(null)
+            setForm({ studentId: '', sectionId: '' })
+          }}
+          className="bg-blue-600 hover:bg-blue-700 flex items-center gap-2 shadow-lg"
+        >
+          <GraduationCap size={18} />
+          Nueva Asignación
+        </Button>
       </div>
 
       {/* Tabla de asignaciones */}
@@ -206,48 +208,77 @@ export default function StudentSections() {
           setEditing(null)
         }}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Estudiante
-            </label>
-            <select
-              value={form.studentId}
-              onChange={(e) => setForm({ ...form, studentId: e.target.value })}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              required
-            >
-              <option value="">Seleccionar estudiante</option>
-              {students.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.email || 'Sin correo'})
-                </option>
-              ))}
-            </select>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-blue-900">Selección de Estudiante</h3>
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Estudiante
+                <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={form.studentId}
+                onChange={(e) => setForm({ ...form, studentId: e.target.value })}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400"
+                required
+              >
+                <option value="">Seleccionar estudiante</option>
+                {students.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.email || 'Sin correo'})
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs text-gray-500 font-normal">Selecciona el estudiante a asignar</span>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-1 text-gray-600">
-              Sección
-            </label>
-            <select
-              value={form.sectionId}
-              onChange={(e) => setForm({ ...form, sectionId: e.target.value })}
-              className="w-full border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-2 rounded-md"
-              required
-            >
-            <option value="">Seleccionar sección</option>
-            {sections.map((sec) => (
-              <option key={sec.id} value={sec.id}>
-                {sec.code} (Cupo: {sec.capacity})
-              </option>
-              ))}
-            </select>
+          <div className="space-y-4 border-t-2 border-gray-100 pt-4">
+            <h3 className="text-sm font-bold text-blue-900">Asignación de Sección</h3>
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                Sección
+                <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={form.sectionId}
+                onChange={(e) => setForm({ ...form, sectionId: e.target.value })}
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none transition-colors hover:border-blue-400"
+                required
+              >
+                <option value="">Seleccionar sección</option>
+                {sections.map((sec) => (
+                  <option key={sec.id} value={sec.id}>
+                    {sec.code} (Cupo: {sec.capacity})
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs text-gray-500 font-normal">Selecciona la sección en la que se matriculará</span>
+            </div>
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 transition">
-            {editing ? 'Actualizar Asignación' : 'Asignar Estudiante'}
-          </Button>
+          <div className="flex gap-4 pt-4 border-t-2 border-gray-100">
+            <button
+              type="button"
+              onClick={() => {
+                setShowModal(false)
+                setEditing(null)
+              }}
+              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 border-2 border-gray-200 rounded-lg font-semibold transition-all"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className={`flex-1 px-6 py-3 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl ${
+                editing
+                  ? 'bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800'
+                  : 'bg-gradient-to-r from-slate-700 to-blue-800 hover:from-slate-800 hover:to-blue-900'
+              }`}
+            >
+              {editing ? 'Actualizar Asignación' : 'Asignar Estudiante'}
+            </button>
+          </div>
         </form>
       </Modal>
     </div>

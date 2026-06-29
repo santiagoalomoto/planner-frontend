@@ -110,22 +110,28 @@ export default function Table({ headers, data, title = 'Reporte de Datos' }) {
   }
 
   return (
-    <div className="p-5 bg-white rounded-2xl shadow-md border border-gray-100">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
       {/* 🔍 Búsqueda y Exportar */}
-      <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
-        <input
-          type="text"
-          placeholder="🔍 Buscar..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(1)
-          }}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring focus:ring-blue-200 focus:border-blue-500 w-full sm:w-64"
-        />
+      <div className="flex flex-wrap justify-between items-center p-4 bg-gradient-to-r from-slate-50 to-blue-50 border-b border-gray-200 gap-3">
+        <div className="relative flex-1 min-w-[200px] max-w-md">
+          <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="9" cy="9" r="7"/>
+            <path d="m15 15 4 4"/>
+          </svg>
+          <input
+            type="text"
+            placeholder="Buscar en la tabla..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          />
+        </div>
         <button
           onClick={exportExcel}
-          className="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-300 rounded-lg text-sm text-green-700 hover:bg-green-100 transition"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-all shadow-sm hover:shadow-md"
           title="Exportar a Excel"
         >
           <FileSpreadsheet size={18} /> Exportar Excel
@@ -133,21 +139,25 @@ export default function Table({ headers, data, title = 'Reporte de Datos' }) {
       </div>
 
       {/* ℹ️ Info de resultados */}
-      <div className="text-sm text-gray-500 mb-2">
-        {filtered.length === data.length
-          ? `Total de registros: ${data.length}`
-          : `${filtered.length} resultados encontrados de ${data.length}`}
+      <div className="px-4 py-2 bg-gray-50 border-b border-gray-200">
+        <p className="text-sm text-gray-600">
+          {filtered.length === data.length ? (
+            <>Total de registros: <span className="font-semibold text-blue-700">{data.length}</span></>
+          ) : (
+            <><span className="font-semibold text-blue-700">{filtered.length}</span> resultados encontrados de {data.length}</>
+          )}
+        </p>
       </div>
 
-      {/* 📋 Tabla */}
-      <div className="overflow-x-auto border rounded-lg">
-        <table className="min-w-full border-collapse">
-          <thead className="bg-gray-100 text-gray-700 text-sm uppercase sticky top-0">
+      {/* 📋 Tabla mejorada */}
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gradient-to-r from-slate-700 to-blue-800">
             <tr>
               {headers.map((h, i) => (
                 <th
                   key={i}
-                  className="p-3 text-left border-b border-gray-200 font-semibold"
+                  className="px-4 py-3.5 text-left text-xs font-semibold text-white uppercase tracking-wider"
                 >
                   {h}
                 </th>
@@ -156,6 +166,7 @@ export default function Table({ headers, data, title = 'Reporte de Datos' }) {
           </thead>
           <AnimatePresence>
             <motion.tbody
+              className="bg-white divide-y divide-gray-200"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -165,25 +176,34 @@ export default function Table({ headers, data, title = 'Reporte de Datos' }) {
                 <tr>
                   <td
                     colSpan={headers.length}
-                    className="text-center text-gray-500 py-6 italic"
+                    className="px-4 py-12 text-center"
                   >
-                    No se encontraron resultados
+                    <div className="flex flex-col items-center justify-center">
+                      <svg className="w-16 h-16 text-gray-300 mb-3" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      <p className="text-gray-500 font-medium">No se encontraron resultados</p>
+                      <p className="text-gray-400 text-sm mt-1">Intente con otros términos de búsqueda</p>
+                    </div>
                   </td>
                 </tr>
               ) : (
                 paginated.map((row, i) => (
-                  <tr
+                  <motion.tr
                     key={i}
-                    className="hover:bg-green-50/40 transition text-sm text-gray-700 border-b border-gray-100"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.03 }}
+                    className="hover:bg-blue-50/50 transition-colors duration-150"
                   >
                     {row.map((cell, j) => (
-                      <td key={j} className="p-3 align-top break-words max-w-[250px]">
+                      <td key={j} className="px-4 py-3.5 text-sm text-gray-900 whitespace-nowrap">
                         {typeof cell === 'string' && cell.length > 100
                           ? cell.slice(0, 97) + '...'
                           : cell}
                       </td>
                     ))}
-                  </tr>
+                  </motion.tr>
                 ))
               )}
             </motion.tbody>
@@ -191,36 +211,38 @@ export default function Table({ headers, data, title = 'Reporte de Datos' }) {
         </table>
       </div>
 
-      {/* 📄 Paginación */}
-      <div className="flex justify-between items-center mt-4 text-sm text-gray-600">
-        <span>
-          Página <b>{page}</b> de <b>{totalPages || 1}</b>
-        </span>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setPage((p) => Math.max(p - 1, 1))}
-            disabled={page === 1}
-            className={`px-3 py-1 rounded-lg border ${
-              page === 1
-                ? 'text-gray-400 border-gray-200 cursor-not-allowed'
-                : 'hover:bg-green-50 hover:text-green-700 border-gray-300'
-            }`}
-          >
-            ⬅ Anterior
-          </button>
-          <button
-            onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-            disabled={page === totalPages || totalPages === 0}
-            className={`px-3 py-1 rounded-lg border ${
-              page === totalPages || totalPages === 0
-                ? 'text-gray-400 border-gray-200 cursor-not-allowed'
-                : 'hover:bg-green-50 hover:text-green-700 border-gray-300'
-            }`}
-          >
-            Siguiente ➡
-          </button>
+      {/* 📄 Paginación mejorada */}
+      {totalPages > 1 && (
+        <div className="flex flex-col sm:flex-row justify-between items-center px-4 py-3 bg-gray-50 border-t border-gray-200 gap-3">
+          <span className="text-sm text-gray-600">
+            Página <span className="font-semibold text-blue-700">{page}</span> de <span className="font-semibold">{totalPages}</span>
+          </span>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setPage((p) => Math.max(p - 1, 1))}
+              disabled={page === 1}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                page === 1
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-white text-gray-700 hover:bg-blue-50 hover:text-blue-700 border border-gray-300 shadow-sm hover:shadow'
+              }`}
+            >
+              ← Anterior
+            </button>
+            <button
+              onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+              disabled={page === totalPages || totalPages === 0}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                page === totalPages || totalPages === 0
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-white text-gray-700 hover:bg-blue-50 hover:text-blue-700 border border-gray-300 shadow-sm hover:shadow'
+              }`}
+            >
+              Siguiente →
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

@@ -11,7 +11,7 @@ import {
   Legend,
 } from 'recharts'
 import { motion } from 'framer-motion'
-import { Loader2, AlertTriangle } from 'lucide-react'
+import { Loader2, AlertTriangle, BarChart3, RefreshCw } from 'lucide-react'
 
 export default function Reports() {
   const [summary, setSummary] = useState({
@@ -64,41 +64,41 @@ export default function Reports() {
     { name: 'Horarios', total: summary.schedules },
   ]
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-96 text-blue-600">
-        <Loader2 className="animate-spin w-8 h-8 mb-2" />
-        <p className="text-gray-500">Cargando datos...</p>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-col items-center justify-center h-96 text-red-600">
-        <AlertTriangle className="w-8 h-8 mb-2" />
-        <p>{error}</p>
-      </div>
-    )
-  }
-
   return (
-    <div className="p-6 space-y-8 animate-fadeIn">
-      {/* Título */}
-      <motion.div
-        initial={{ opacity: 0, y: -15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-      >
-        <h1 className="text-3xl font-bold text-blue-700">📈 Reportes Generales</h1>
-        <button
-          onClick={loadData}
-          className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded-md shadow-sm transition"
-        >
-          🔄 Actualizar Datos
-        </button>
-      </motion.div>
+    <div>
+      {/* Encabezado mejorado */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-3 bg-blue-600/10 rounded-xl">
+          <BarChart3 size={32} className="text-blue-700" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold text-blue-900">Reportes</h2>
+          <p className="text-blue-700 text-sm mt-1">Visualiza estadísticas del sistema</p>
+        </div>
+      </div>
+
+      {/* Contenido */}
+      {loading ? (
+        <div className="flex flex-col items-center justify-center h-96 text-blue-600">
+          <Loader2 className="animate-spin w-8 h-8 mb-2" />
+          <p className="text-gray-500">Cargando datos...</p>
+        </div>
+      ) : error ? (
+        <div className="flex flex-col items-center justify-center h-96 text-red-600">
+          <AlertTriangle className="w-8 h-8 mb-2" />
+          <p>{error}</p>
+        </div>
+      ) : (
+        <div className="space-y-8 animate-fadeIn">
+          {/* Botón para actualizar */}
+          <div className="flex justify-end">
+            <button
+              onClick={loadData}
+              className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded-md shadow-sm transition flex items-center gap-2"
+            >
+              <RefreshCw size={16} /> Actualizar
+            </button>
+          </div>
 
       {/* Tarjetas de totales */}
       <motion.div
@@ -134,7 +134,7 @@ export default function Reports() {
         transition={{ delay: 0.4 }}
         className="bg-white shadow-md rounded-xl p-6 border border-gray-100"
       >
-        <h2 className="text-lg font-semibold mb-4 text-gray-800">📊 Distribución General</h2>
+        <h2 className="text-lg font-semibold mb-4 text-gray-800">Distribución General</h2>
         <div className="w-full h-80">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
@@ -164,6 +164,8 @@ export default function Reports() {
           </ResponsiveContainer>
         </div>
       </motion.div>
+        </div>
+      )}
     </div>
   )
 }
